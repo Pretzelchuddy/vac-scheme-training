@@ -1,16 +1,16 @@
 const $=id=>document.getElementById(id)
 const app=$('app'),modal=$('modal')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering)
+expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering,expansion)
 const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code',...Object.keys(spec)]
 const sets=[...db.flatMap(d=>d.sets),...additional.sets].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
-sets.push(visualSet)
+sets.push(visualSet,shapes,matrices)
 const byId=Object.fromEntries(sets.map(s=>[s.id,s]))
 const firms=db.flatMap(d=>d.firms).map(f=>f[0]==='Deloitte'?[f[0],f[1],...additional.firms[0].slice(2)]:f)
 firms.find(f=>f[0]==='HSBC')[4]='https://www.hsbc.com/careers/students-and-graduates/application-guide'
-const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering']
+const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering','Consulting']
 let discipline=''
-const skills={Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
+const skills={Consulting:['numerical','patterns','verbal','judgement'],Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
 const subtitles=['Watson Glaser · Five reasoning skills','SHL style · Tables, rates and percentages','SHL style · True, false or cannot say','SHL style · Logic and sequences','Work scenarios · Priorities and communication','Quant interviews · Odds and expected value','Speed drill · Fresh numbers each round','Tech interviews · Algorithms and tracing']
 subtitles.push(...Object.keys(spec).map(k=>disciplines[k][1]))
 const icons=[
@@ -30,7 +30,9 @@ icons.push(
  '<path d="M18 2 5 17h9l-2 11 13-16h-9z"/>')
 subtitles.push("Drag and drop · Pie charts, shapes, calendars and deduction")
 icons.push('<path d="M14 3v13h13A12 12 0 1 1 14 3ZM18 2v10h10A11 11 0 0 0 18 2Z"/>')
-function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd','#ffe3d1'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
+subtitles.push('Visual reasoning · Click to colour nested shapes','Visual reasoning · Find the missing tile')
+icons.push('<path d="M3 3h24v24H3zM15 6l9 8-4 9H10L6 14Z"/>','<path d="M3 3h24v24H3zM11 3v24M19 3v24M3 11h24M3 19h24"/>')
+function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd','#ffe3d1','#dfebff','#e4edda'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
 function art(){
 let blocks=''
 for(let i=0;i<8;i++){
@@ -46,12 +48,13 @@ function route(){
  stopMock()
  if(session){clearInterval(timer);session=null}
  modal.close()
- const target=firms.find(f=>slug(f[0])===location.hash)
+ const target=firms.find(f=>encodeURI(slug(f[0]))===location.hash)
  page=target?'firms':['firms','progress','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page))
  document.title='Counsel — '+({practice:'Assessment practice',firms:'Firm directory',progress:'Progress',sources:'Sources'})[page]
  query=''
  if(target){showMock(target);return}
+ if(['#matrix','#sections'].includes(location.hash)){industry='All';query=byId[location.hash.slice(1)].title.toLowerCase()}
  if(location.hash==='#visual'){industry='All';query='visual reasoning'}
  if(location.hash==='#engineering'){industry='Engineering';discipline=''}
  if(page==='progress')progress()
@@ -60,20 +63,20 @@ function route(){
  window.scrollTo(0,0)
 }
 function library(){
- app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
+ app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Search for a role or stage, such as video, SQL or case study. Practice plans are independent. Check your invitation for the exact format.</p></div>`)+`
  <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
  $('search').value=query;filtersDraw();renderList()
 }
-function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(query==='visual reasoning'){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
+function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(['visual reasoning','shape sequences','3×3 shape matrices'].includes(query)){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
 function renderList(){
  $('branches').innerHTML=industry==='Engineering'?'<div class="chipline disciplines">'+['',...Object.keys(disciplines)].map(d=>`<button class="${discipline===d?'on':''}" aria-pressed="${discipline===d}" onclick="discipline='${d}';renderList()">${d?disciplines[d][0]:'All disciplines'}</button>`).join('')+'</div>':''
- const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||f[1]==='Tech')&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
- const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,3).join(' ')))
+ const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||(f[1]==='Tech'&&f[5].includes('code')))&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
+ const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,page==='firms'?4:3).join(' ')))
  let html=''
  if(page==='practice'){
  const rows=sets.map((s,i)=>{
  if(industry==='Engineering'&&(s.id==='visual'||discipline&&s.id!==discipline))return ''
- if(s.id!=='visual'&&industry!=='All'&&!skills[industry].includes(s.id))return ''
+ if(!['visual','matrix','sections'].includes(s.id)&&industry!=='All'&&!skills[industry].includes(s.id))return ''
  if(!match((disciplines[s.id]?.[0]||'')+' '+s.title+' '+subtitles[i]+' '+s.description)&&!relevant.some(f=>f[5].includes(s.id)))return ''
  return `<button class=item onclick="setup('${s.id}')"><span class=label>${icon(i)}<span><b>${s.title}</b><p>${subtitles[i]}</p></span></span><span>${s.id==='mental'?24:s.questions.length} questions</span><span>${s.minutes} min</span><span class=launch>Practise <i>→</i></span></button>`
  }).join('')
@@ -82,7 +85,7 @@ function renderList(){
  if(rows)html+=`<div class=head><span>Assessment</span><span>Length</span><span>Timed round</span><span></span></div>`+rows
  if((industry==='Law'||industry==='All')&&(!query||match('law counsel friday launch commercial pricing')))html+=`<div class="ctaRow flex"><div><small>LAW / CASE STUDY</small><h3>Friday launch</h3><p>Advise a music venue on three pricing decisions and prepare a portfolio.</p></div><a class=black href="counsel.html">Open simulation ↗</a></div>`
  }else{
- const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
+ const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><details style="width:100%;padding:12px;margin:6px 0"><summary>Mock plan · ${routes[name].reduce((sum,t)=>sum+t.min,0)} min</summary>${routes[name].map(t=>`<p class=quiet>${esc(t.name)} · ${t.min} min</p>`).join('')}<p class=quiet>Individual rehearsal · Open responses are self-reviewed.</p></details><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
  if(rows)html='<div class=cards>'+rows+'</div>'
  }
  $('list').innerHTML=html||'<div class=empty><h2>No matches</h2><p>Try a different firm or skill.</p><button class=border onclick="industry=\'All\';query=\'\';library()">Clear filters</button></div>'
@@ -123,7 +126,7 @@ function tick(){
 }
 function play(){
  const s=session,i=s.idx,[label,ctx,q,opts,k,why]=s.questions[i],p=s.answers[i],done=s.checked[i],last=i===s.questions.length-1
- app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${s.questions[i][6]?'<div id=board></div>':opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':s.questions[i][6]?'Correct placement · '+esc(opts[0])+'':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet><span id=left>${s.answers.filter(x=>x<0).length}</span> unanswered · You can go back before finishing.</p>`:''}</div>`
+ app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${s.questions[i][6]?'<div id=board></div>':opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':s.questions[i][6]?.kind==='matrix'?'Correct tile · '+'ABCD'[k]:s.questions[i][6]?'Correct placement · '+esc(opts[0])+'':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet><span id=left>${s.answers.filter(x=>x<0).length}</span> unanswered · You can go back before finishing.</p>`:''}</div>`
  if(s.questions[i][6])renderBoard(s,i,done)
  tick()
 }
@@ -145,7 +148,7 @@ function finish(expired){
 }
 function results(n){
  const s=historyList[n],missed=s.questions.filter((q,i)=>q[4]!==s.answers[i])
- app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p>${s.questions[i][6]?diagram(s.questions[i][6]):''}<p>Your answer · ${esc(s.questions[i][6]&&s.boards?.[i]?displayAnswer(s.questions[i][6],s.boards[i]):o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
+ app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p>${s.questions[i][6]?.kind?puzzle(s.questions[i][6],s.questions[i][6].kind==='matrix'?s.answers[i]:s.boards?.[i]||[0,0,0]):s.questions[i][6]?diagram(s.questions[i][6]):''}<p>Your answer · ${esc(s.questions[i][6]&&s.boards?.[i]?displayAnswer(s.questions[i][6],s.boards[i]):o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
  if(missed.length)$('retry').onclick=()=>setup('retry',missed)
  scrollTo(0,0)
 }

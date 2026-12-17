@@ -29,6 +29,7 @@ textarea{width:100%;margin:12px 0;resize:vertical}
 @media print{header,footer.wrap,.play>.flex,.actions{display:none}.play details{break-inside:avoid}.play{max-width:none}}
 .workspace{margin:14px 0;background:#f4f3ed;border-radius:12px;padding:16px}.rack,.frames{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 20px}.piece{touch-action:none;user-select:none;cursor:grab;background:#fff;border:1px solid #aab6c2;box-shadow:0 2px 2px #11223316;border-radius:8px;padding:10px;min-width:42px;font-weight:600;color:#214d73}.piece[aria-pressed=true],.target.over{outline:3px solid #ed5925}.ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:90}.drops{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;text-align:center}.target{background:#fff;border:1px dashed #97a39a;border-radius:7px;min-height:62px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:4px;position:relative}.target button:first-child{flex:1;padding:8px 2px}.target button:first-child:after{content:"";position:absolute;inset:0}.target .piece{position:relative}.busy{background:#deded8;border:none}.dates{grid-template-columns:repeat(7,1fr);gap:3px}.dates .target{padding:0;min-width:0}.dates .piece{padding:4px 0;font-size:11px;min-width:0;width:100%}.pie{display:block;width:min(230px,90%);margin:auto}.frames svg,.piece svg{display:block;width:clamp(42px,12vw,78px)}.frames b{font-size:32px}.frames~.drops{grid-template-columns:1fr}.chart .target button:first-child{font-weight:600}.workspace .rack:has(svg){gap:4px}.piece:has(svg){padding:5px}.play .context{white-space:pre-wrap}
 @media(max-width:500px){.workspace{padding:8px}.target{font-size:14px}.frames{gap:5px}.dates .target button:first-child{border:none!important}.chart .drops{grid-template-columns:1fr 1fr}}
+.figline,.nine,.four,.matrixbox{display:grid;gap:8px;align-items:center;text-align:center}.figline{grid-template-columns:repeat(4,1fr);max-width:480px;margin:20px auto}.bigfig{width:165px;margin:20px auto}.bigfig [data-region]{cursor:pointer}.bigfig [data-region]:hover{stroke:#009580;stroke-width:4}.matrixbox{grid-template-columns:1.6fr 1fr;gap:24px;margin:24px 0}.nine{grid-template-columns:repeat(3,1fr);padding:10px;background:#eeeee6;border-radius:10px}.four{grid-template-columns:1fr 1fr}.nine>* , .four button{background:white;border:1px solid #ccc;border-radius:7px}.nine b{align-self:stretch;display:grid;place-items:center;font-size:24px}.four button[aria-pressed=true]{outline:3px solid #f65723}.four button:disabled{opacity:1}.matrixbox svg,.figline svg{width:100%;display:block}.four button:hover{background:#ffeadb}@media(max-width:600px){.matrixbox{grid-template-columns:1fr}.four{grid-template-columns:repeat(4,1fr)}}
 </style>
 <header><div class="wrap flex">
 <a class=logo href="#practice"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#ff5928" rx="6"/><path d="M24 7H14L6 16l8 9h10l-8-9z" fill="white"/></svg>Counsel</a>
@@ -506,13 +507,6 @@ for(const [busy,offset] of [[[1,4,7],9],[[0,2,6],10],[[3,4,8],8],[[0,1,5],11]]){
  const pair=free.find(i=>i>free[0]&&free.includes(i+1))
  board('Scheduling','Each slot lasts 30 minutes. Briefing must precede the test. Review starts immediately after the test. Use the earliest possible test, then the earliest possible briefing.','Schedule all three activities.',['Review','Briefing','Test'],slots,[pair+1,free[0],pair],'Brief at '+slots[free[0]]+'. The first consecutive free pair afterwards starts at '+slots[pair]+'.',{blocked:busy})
 }
-for(const [start,step] of [[0,1],[1,2],[2,-1],[3,1],[1,-1],[0,3]]){
- const frames=Array.from({length:5},(_,i)=>[(start+i*step+16)%4,(i+start)%2])
- const [pos,fill]=frames.pop(),tiles=[[pos,fill],[pos,1-fill],[(pos+1)%4,fill],[(pos+2)%4,1-fill]]
- const key=(start+step+4)%4
- tiles.splice(key,0,tiles.shift())
- board('Shape sequence','Follow the marker position and the fill of the centre diamond.','Complete the sequence.',['A','B','C','D'],['Missing tile'],tiles.map((_,i)=>i===key?0:-1),'The marker moves '+(step===2?'half a turn':step===1?'one corner clockwise':'one corner anticlockwise')+' each step. The diamond alternates between solid and outline. Choose '+ 'ABCD'[key]+'.',{tiles,frames})
-}
 function tile([p,f]){
  const x=[14,56,56,14][p],y=[14,14,56,56][p]
  return `<svg viewBox="0 0 70 70" role=img aria-label="${['Top left','Top right','Bottom right','Bottom left'][p]}, ${f?'solid':'outline'} diamond"><rect x="1" y="1" width="68" height="68" rx="7" fill="white" stroke="#bdc5c0"/><circle cx="${x}" cy="${y}" r="7" fill="#ec5924"/><path d="M35 18L52 35 35 52 18 35Z" fill="${f?'#214d73':'white'}" stroke="#214d73" stroke-width="3"/></svg>`
@@ -527,8 +521,9 @@ function diagram(v){
  return `<path d="M0 0L${pt(a)}A100 100 0 0 1 ${pt(b)}Z" fill="${colours[i]}" stroke="white" stroke-width="2"/><text x="${68*Math.sin(m)}" y="${-68*Math.cos(m)+4}" font-size="12" text-anchor="middle" fill="white">${x}%</text>`
  }).join('')+'</svg>'
 }
-function displayAnswer(v,a){return v.tiles?v.items[a.indexOf(0)]||'Skipped':describe(v,a)}
+function displayAnswer(v,a){if(v.kind==='sections')return shapeText(a);return v.tiles?v.items[a.indexOf(0)]||'Skipped':describe(v,a)}
 function renderBoard(s,i,locked){
+ if(s.questions[i][6].kind)return drawPuzzle(s,i,locked)
  const v=s.questions[i][6]
  s.boards??={}
  const a=s.boards[i]??=v.items.map(()=>-1)
@@ -544,11 +539,11 @@ function renderBoard(s,i,locked){
  const j=+btn.dataset.piece
  btn.onclick=()=>{picked=picked===j?-1:j;paint();el.querySelector('[data-piece="'+j+'"]').focus({preventScroll:true})}
  btn.onpointerdown=e=>{
- if(e.button!==0)return
+ if(!e.isPrimary||e.button!==0)return
  btn.setPointerCapture(e.pointerId)
  let ghost,over
  function cleanup(){ghost?.remove();over?.classList.remove('over');btn.onpointermove=null;btn.onpointerup=null}
- btn.onpointercancel=cleanup
+ btn.onpointercancel=cleanup;btn.onlostpointercapture=cleanup
  btn.onpointermove=m=>{
  if(!ghost&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<5)return
  if(!ghost){ghost=btn.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost)}
@@ -557,7 +552,15 @@ function renderBoard(s,i,locked){
  over=document.elementFromPoint(m.clientX,m.clientY)?.closest('[data-slot]')
  over?.classList.add('over')
  }
- btn.onpointerup=()=>{cleanup();if(ghost&&over&&el.isConnected)place(j,+over.dataset.slot)}
+ btn.onpointerup=u=>{
+ const drop=document.elementFromPoint(u.clientX,u.clientY)?.closest('[data-slot]')
+ cleanup()
+ if(!ghost)return
+ btn.onclick=null
+ if(drop&&el.contains(drop)&&el.isConnected)place(j,+drop.dataset.slot)
+ else if(el.isConnected)paint()
+ }
+ btn.onlostpointercapture=cleanup
  }
  })
  }
@@ -577,6 +580,81 @@ function renderBoard(s,i,locked){
  paint()
 }
 for(const q of boards)q[3][0]=displayAnswer(q[6],q[6].key)
+
+const guides=["https://www.freshfields.com/4a796d/globalassets/careers/china/china-graduates/documents/london-asia-training-contract.pdf#page=1","https://careers.aoshearman.com/en/london-training-contract","https://www.goldmansachs.com/careers/students/prepare","https://jobs.natwestgroup.com/pages/early-talent-application-process","https://www.sc.com/en/global-careers/candidate-experience/vba/","https://www.pwc.co.uk/careers/early-careers/graduate/technology-ai.html","https://careers.blackrock.com/en/candidate-faqs-apac","https://careers.bdo.co.uk/en/faqs","https://www.grantthornton.co.uk/careers/early-careers/employability-hub/our-application-process/","https://www.optiver.com/join-us/jobs/trading/amsterdam/career-kickstarter-trading-2027/?gh_jid=8859789002&gh_src=xxw4glrv2us","https://www.imc.com/in/articles/how-to-prepare-for-an-interview-at-imc","https://careers.sig.com/jobs/11194?lang=en-us","https://lifeatspotify.com/start-your-journey/faq","https://monzo.com/blog/demystifying-the-backend-engineering-interview-process","https://careers.baesystems.com/locations/uk/graduates/engineering.html","https://careers.atkinsrealis.com/en/early-careers/uk/graduates/faqs","https://careers.dyson.com/en-gb/frequently-asked-questions-faqs/","https://careers.jaguarlandrover.com/early-careers/apprentices/level-6-digital-technology-solutions-degree-apprenticeship","https://www.mckinsey.com/careers/interviewing?trk=public_post_comment-text","https://www.oliverwyman.com/southeast-asia/careers/entry-level/interview-preparation.html","https://careers.bcg.com/global/en/interview-process","https://www.twosigma.com/interviewing-at-two-sigma/"]
+const profiles=[
+['Freshfields','Law','London–Asia trainee programme · archived guide','The London–Asia brochure describes Watson Glaser screening, a telephone language check and interviews. This earlier route does not establish the current London-only process.','critical verbal','Bilingual briefing','A client has two conflicting translations of a delivery date. Brief the supervising lawyer, then explain the issue in a second language if relevant.','Separate the two readings|Request the controlling version|Confirm who verifies the translation'],
+['A&O Shearman','Law','London training contract','Assessment day involves two individual interviews. One involves reviewing a commercial brief, presenting and defending a view.','critical verbal','Commercial presentation','A supplier offers a £60k annual discount for a three-year exclusive deal. Switching later costs £200k. Present the case for and against signing.','Compare £180k gross savings with exit exposure|Ask when the fee applies|Propose a negotiation point'],
+['Goldman Sachs','Banking','Student recruitment','Selected students record a HireVue response. Superday brings several interviews with business representatives. Engineering applicants should check their coding instructions.','numerical judgement','Superday discussion','Revenue rises from £80m to £92m while costs rise from £64m to £78m. Brief two interviewers on whether performance improved.','Calculate profit falling from £16m to £14m|Explain margin compression|Ask which costs recur'],
+['NatWest Group','Banking','UK graduates and interns','Online Skills explores strengths and potential. The guide also describes a separate SQL multiple-choice screen for relevant roles. Check your programme before preparing for SQL.','numerical code','Data interpretation','A customer table has one row per customer. Orders has many per customer. Explain how to count customers with no orders in SQL.','Preserve customers with a left join|Filter missing order IDs|Check duplicate and null keys'],
+['Standard Chartered','Banking','Early careers · behaviour assessment','The candidate guide places the Valued Behaviours Assessment after successful games screening. It links to digital interview guidance. The scenarios below are independent practice.','judgement patterns','Behavioural interview','A colleague wants to bypass an independent check to meet a client deadline. Rehearse your response to both parties.','Preserve the control|Offer an authorised alternative|Set an update time'],
+['PwC','Finance','UK technology and AI graduates','The UK technology route includes an online assessment followed by an on-demand video interview. Check the specific team for later selection activities.','code judgement','Video response','A client wants to automate invoice checks. Explain how to evaluate a pilot before extending it to all suppliers.','Define errors and costs|Test representative invoices|Provide human review for exceptions'],
+['BlackRock','Finance','Asia Pacific analyst and internship routes','APAC candidates should check their programme for the short video response or coding requirement. The regional FAQ covers language and submission requirements.','numerical verbal','Analyst briefing','A portfolio gained 8% and its benchmark gained 11%. Record a spoken update in your own words and outline what you would investigate.','Distinguish absolute and relative results|Identify the three-point gap|Request attribution by holding'],
+['BDO','Finance','UK early careers','The UK FAQ covers online tasks, timed video responses and assessment centre arrangements. Use the section instructions to distinguish timed tasks.','numerical judgement','Client conversation','A client sends 45 of 50 requested files. Two missing documents support the largest balances. Draft your follow-up.','Prioritise material gaps|Request named evidence|Agree a timeframe and contact'],
+['Grant Thornton','Finance','UK early careers','The process describes a short Neurosight assessment, an AI-related exercise and a group stage. Follow the employer’s rules about tools at each step.','verbal judgement','Group exercise','An automated summary reports sales growth of 25% from £80k to £96k. Explain the error to your group and suggest a review process.','Calculate 20%|Show the starting denominator|Assign independent verification'],
+['Optiver','Quant','Career Kickstarter Trading · Europe 2027','This programme listing describes an online assessment and technical interview. Its dates and eligibility are specific to this cohort.','mental probability','Technical discussion','A fair die pays its face value. You may pay one point to replace a roll with a guaranteed four. State the optimal rule.','Replacement nets three|Replace one or two and explain the tie at three|Average 3,3,3,4,5,6 to obtain four'],
+['IMC','Quant','Trading interview preparation','IMC describes an online assessment and distinguishes behavioural preparation from technical discussion. Its interview advice emphasises engaging with hints.','probability mental','Interactive problem','Two fair coins pay £4 for a match and £0 otherwise. Recalculate if one coin always lands heads and the other remains fair.','List the matching outcomes|Explain why probability stays one half|Give £2 expectation in both cases'],
+['Susquehanna','Quant','Sydney trading internship · November 2027','The Sydney listing specifies quantitative screening, behavioural and technical video interviews, then an office visit including a trader interview.','probability mental','Trader interview','A jar contains three red and two blue tokens. Draw twice without replacement. Explain the chance of a colour change.','Count both orders|Add 3/5 × 2/4 and 2/5 × 3/4|Explain the 60% result'],
+['Spotify','Tech','General interviews · technology practice','The general FAQ describes recruiter contact, a team conversation and a broader final round. Technical exercises depend on the vacancy.','code judgement','Team discussion','A feature increases listening time but reduces the number of artists heard. Propose how the team should evaluate it.','Identify listener and creator outcomes|Check for effects by segment|Define an experiment and stopping rule'],
+['Monzo','Tech','Backend engineering · 2025 guide','The published sequence covers an initial call, paired or take-home coding, systems design and behavioural discussion. Confirm current options with recruitment.','code judgement','Backend design','Sketch pseudocode for processing a transfer request twice without moving funds twice. Explain concurrent requests and retries.','Choose a unique request key|Store the outcome atomically|Return a consistent result on retry'],
+['BAE Systems','Engineering','UK graduate engineering','The engineering page describes interactive online activities, a video response and a subsequent interview. The mechanical focus is a practice selection.','mechanical judgement','Engineering interview','A demonstration motor draws 800 W and delivers 600 W. A second trial delivers 620 W under different loading. Explain what you can conclude.','Calculate initial 75% efficiency|Request the second input power|Compare under matched loading'],
+['AtkinsRéalis','Engineering','UK graduates · civil focus','UK graduate FAQs describe an immersive online assessment and a virtual interview. Engineering content varies with the discipline.','civil numerical','Virtual interview','A walkway is 200 m long and 3 m wide. Compare resurfacing all of it at £25 per square metre with repairing 40% at £40 per square metre.','Calculate £15,000 versus £9,600|Check expected life|Consider access during work'],
+['Dyson','Engineering','Graduate programmes · product design','Digital selection can include video, games and programme-specific coding. The final stage can involve a technical exercise or business challenge.','mechanical electrical','Product challenge','A prototype uses 40 W for 30 minutes. Its replacement uses 30 W for 45 minutes. Which consumes less per cycle?','Compare 20 Wh and 22.5 Wh|Explain why lower power can use more energy|Check equivalent performance'],
+['JLR','Engineering','UK digital technology degree apprenticeship','This apprenticeship route includes online screening and a virtual centre with a presentation and motivation discussion. It is separate from graduate engineering recruitment.','code judgement','Presentation','A dashboard shows stale production counts after network interruptions. Explain a fix to a nontechnical shift lead.','Show the last update time|Distinguish missing information from zero production|Test reconnection and reconciliation'],
+['McKinsey','Consulting','Client-facing consulting','Many consulting roles use Solve. The interview guide separates personal experience from problem-solving interviews. Our exercises do not simulate the proprietary game.','numerical patterns','Problem-solving interview','A retailer has 100 stores. Each loses 20 sales a week at £8 contribution per sale. A £300k annual programme could recover half. Evaluate it over 52 weeks.','Estimate £832k lost contribution|Compare £416k recovery with cost|Test the recovery assumption'],
+['Oliver Wyman','Consulting','Southeast Asia entry-level consulting','The regional interview guide provides sample cases and advice on discussing your background. Check the local office for the number of rounds.','numerical verbal','Case interview','A ferry runs 10 trips a day with 150 seats at 60% occupancy. Demand grows 25%. Assess the need for new capacity.','Calculate 900 rising to 1,125 riders|Compare with 1,500 seats|Investigate peak departures'],
+['BCG','Consulting','Consulting interviews','The consulting guide covers experience and motivation alongside case problem solving. Candidates should be ready to explain assumptions and collaborate.','numerical judgement','Client case','A delivery network can cut £2 per order on 200,000 annual orders by adding a £350k annual depot. Challenge the proposed investment.','Show £50k base net gain|Calculate 175,000 break-even orders|Test demand and service effects'],
+['Two Sigma','Quant','Quantitative research and modelling','The technical preparation hub separates research and modelling from software engineering. The remote guide also explains interview logistics.','probability code','Research interview','A researcher selects the best of 200 signals using one validation period. Explain how to assess whether the result generalises.','Recognise selection bias|Reserve untouched time periods|Compare against a baseline with costs']
+]
+const expansion={sets:[],firms:profiles.map(([name,sector,role,desc,skills,title,prompt,criteria],i)=>{
+ const ids=skills.split(' ')
+ routes[name]=[quiz('Skills warm-up',9,{[ids[0]]:5,[ids[1]]:3}),task(title,7,prompt,criteria),task('Interview reflection',4,'For '+name+', explain why you chose this route. Describe a time you used evidence to change a decision and how you would apply that lesson here.','Identify a specific responsibility|Describe your own contribution|Explain a lesson relevant to the role')]
+ return [name,sector,role,desc,guides[i],ids]
+})}
+
+const shapes={id:'sections',title:'Shape sequences',minutes:12,description:'Click the background, pentagon or centre to cycle its colour. Match the next figure.',questions:[]}
+const matrices={id:'matrix',title:'3×3 shape matrices',minutes:14,description:'Read across and down. Click the tile that belongs in the empty cell.',questions:[]}
+const paints=['white','blue','orange'],inks=['#fff','#3266ad','#f58b46']
+function figure(a,edit=false){
+ const region=i=>'fill="'+inks[a[i]]+'" '+(edit?'data-region="'+i+'" tabindex="0" role="button" aria-label="'+['Square','Pentagon','Centre'][i]+' '+paints[a[i]]+'"':'')
+ return `<svg viewBox="0 0 100 100" stroke="#243944" stroke-width="2"><rect x="2" y="2" width="96" height="96" rx="6" ${region(0)}/><path d="M50 13L88 41 73 85H27L12 41Z" ${region(1)}/><circle cx="50" cy="53" r="16" ${region(2)}/></svg>`
+}
+function glyph([shape,shade,count]){
+ const mark=['<circle cx="0" cy="0" r="11"/>','<rect x="-10" y="-10" width="20" height="20"/>','<path d="M0 -12L12 10H-12Z"/>'][shape]
+ return `<svg viewBox="0 0 100 68" aria-label="${count+1} ${['outline','blue','orange'][shade]} ${['circle','square','triangle'][shape]}"><g stroke="#213e50" stroke-width="2" fill="${inks[shade]}">${Array.from({length:count+1},(_,j)=>'<g transform="translate('+(50+28*(j-count/2))+' 34)">'+mark+'</g>').join('')}</g></svg>`
+}
+function shapeText(a){return a.map(x=>paints[x]).join(' / ')}
+for(let n=0;n<12;n++){
+ const steps=[[1,0,2],[0,2,1],[2,1,0],[1,2,1]][n%4]
+ const line=Array.from({length:5},(_,t)=>steps.map((d,j)=>(n+j+t*d)%3))
+ const key=line.pop()
+ shapes.questions.push(['Section sequence','','Colour the next figure.',[shapeText(key),'Other colours'],0,['Square','Pentagon','Centre'].map((x,j)=>x+' '+['stays fixed','cycles white → blue → orange','cycles white → orange → blue'][steps[j]]).join('. ')+'.',{kind:'sections',line,key}])
+ const delta=[[1,1,0],[1,0,2],[0,2,1],[2,1,1]][n%4],down=[1,2,1]
+ const grid=Array.from({length:9},(_,i)=>delta.map((d,j)=>(n+j+d*(i%3)+down[j]*Math.floor(i/3))%3))
+ const answer=grid.pop(),choices=[answer,...answer.map((_,j)=>answer.map((x,k)=>(x+Number(j===k))%3))]
+ const k=(n*3+1)%4;choices.splice(k,0,choices.shift())
+ matrices.questions.push(['Shape matrix','','Which tile completes the grid?', ['A','B','C','D'],k,'Across each row, '+delta.map((d,j)=>['shape','fill','count'][j]+' '+['stays fixed','moves forward','moves backwards'][d]).join(', ')+'. The cycles are circle–square–triangle, white–blue–orange and 1–2–3.',{kind:'matrix',grid,choices}])
+}
+function puzzle(v,a,edit=false){
+ if(v.kind==='sections')return '<div class="figline">'+v.line.map(x=>figure(x)).join('')+'</div><div class="bigfig">'+figure(a,edit)+'</div>'
+ return '<div class="matrixbox"><div class="nine">'+v.grid.map(glyph).join('')+(a<0?'<b>?</b>':glyph(v.choices[a]))+'</div><div class="four">'+v.choices.map((x,j)=>'<button '+(edit?'onclick="choose('+j+')"':'disabled')+' aria-pressed="'+(j===a)+'">'+glyph(x)+'ABCD'[j]+'</button>').join('')+'</div></div>'
+}
+function drawPuzzle(s,i,locked){
+ const q=s.questions[i],v=q[6],box=$('board')
+ if(v.kind==='matrix'){box.innerHTML=puzzle(v,s.answers[i],!locked);return}
+ s.boards??={}
+ const a=s.boards[i]??=[0,0,0]
+ box.innerHTML='<p class=quiet>Click each section to cycle white → blue → orange.</p>'+puzzle(v,a,!locked)+(locked?'':'<div class="flex"><button class=border id=white>Use current colours</button><button id=clearFig>Reset</button></div>')
+ if(locked)return
+ function commit(){s.answers[i]=Number(String(a)!==String(v.key));play()}
+ $('white').onclick=commit
+ $('clearFig').onclick=()=>{a.fill(0);s.answers[i]=-1;play()}
+ box.querySelectorAll('[data-region]').forEach(el=>{
+ const j=+el.dataset.region
+ el.onclick=()=>{a[j]=(a[j]+1)%3;commit();document.querySelector('[data-region="'+j+'"]')?.focus({preventScroll:true})}
+ el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}
+ })
+}
 
 const mockKey='counsel-mock-v1:'
 let mock=null,mockTimer=null,memory={},storageOK=true
@@ -680,16 +758,16 @@ function printReport(){document.querySelectorAll('details').forEach(d=>d.open=tr
 const $=id=>document.getElementById(id)
 const app=$('app'),modal=$('modal')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering)
+expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering,expansion)
 const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code',...Object.keys(spec)]
 const sets=[...db.flatMap(d=>d.sets),...additional.sets].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
-sets.push(visualSet)
+sets.push(visualSet,shapes,matrices)
 const byId=Object.fromEntries(sets.map(s=>[s.id,s]))
 const firms=db.flatMap(d=>d.firms).map(f=>f[0]==='Deloitte'?[f[0],f[1],...additional.firms[0].slice(2)]:f)
 firms.find(f=>f[0]==='HSBC')[4]='https://www.hsbc.com/careers/students-and-graduates/application-guide'
-const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering']
+const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering','Consulting']
 let discipline=''
-const skills={Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
+const skills={Consulting:['numerical','patterns','verbal','judgement'],Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
 const subtitles=['Watson Glaser · Five reasoning skills','SHL style · Tables, rates and percentages','SHL style · True, false or cannot say','SHL style · Logic and sequences','Work scenarios · Priorities and communication','Quant interviews · Odds and expected value','Speed drill · Fresh numbers each round','Tech interviews · Algorithms and tracing']
 subtitles.push(...Object.keys(spec).map(k=>disciplines[k][1]))
 const icons=[
@@ -709,7 +787,9 @@ icons.push(
  '<path d="M18 2 5 17h9l-2 11 13-16h-9z"/>')
 subtitles.push("Drag and drop · Pie charts, shapes, calendars and deduction")
 icons.push('<path d="M14 3v13h13A12 12 0 1 1 14 3ZM18 2v10h10A11 11 0 0 0 18 2Z"/>')
-function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd','#ffe3d1'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
+subtitles.push('Visual reasoning · Click to colour nested shapes','Visual reasoning · Find the missing tile')
+icons.push('<path d="M3 3h24v24H3zM15 6l9 8-4 9H10L6 14Z"/>','<path d="M3 3h24v24H3zM11 3v24M19 3v24M3 11h24M3 19h24"/>')
+function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd','#ffe3d1','#dfebff','#e4edda'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
 function art(){
 let blocks=''
 for(let i=0;i<8;i++){
@@ -725,12 +805,13 @@ function route(){
  stopMock()
  if(session){clearInterval(timer);session=null}
  modal.close()
- const target=firms.find(f=>slug(f[0])===location.hash)
+ const target=firms.find(f=>encodeURI(slug(f[0]))===location.hash)
  page=target?'firms':['firms','progress','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page))
  document.title='Counsel — '+({practice:'Assessment practice',firms:'Firm directory',progress:'Progress',sources:'Sources'})[page]
  query=''
  if(target){showMock(target);return}
+ if(['#matrix','#sections'].includes(location.hash)){industry='All';query=byId[location.hash.slice(1)].title.toLowerCase()}
  if(location.hash==='#visual'){industry='All';query='visual reasoning'}
  if(location.hash==='#engineering'){industry='Engineering';discipline=''}
  if(page==='progress')progress()
@@ -739,20 +820,20 @@ function route(){
  window.scrollTo(0,0)
 }
 function library(){
- app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
+ app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Search for a role or stage, such as video, SQL or case study. Practice plans are independent. Check your invitation for the exact format.</p></div>`)+`
  <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
  $('search').value=query;filtersDraw();renderList()
 }
-function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(query==='visual reasoning'){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
+function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(['visual reasoning','shape sequences','3×3 shape matrices'].includes(query)){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
 function renderList(){
  $('branches').innerHTML=industry==='Engineering'?'<div class="chipline disciplines">'+['',...Object.keys(disciplines)].map(d=>`<button class="${discipline===d?'on':''}" aria-pressed="${discipline===d}" onclick="discipline='${d}';renderList()">${d?disciplines[d][0]:'All disciplines'}</button>`).join('')+'</div>':''
- const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||f[1]==='Tech')&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
- const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,3).join(' ')))
+ const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||(f[1]==='Tech'&&f[5].includes('code')))&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
+ const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,page==='firms'?4:3).join(' ')))
  let html=''
  if(page==='practice'){
  const rows=sets.map((s,i)=>{
  if(industry==='Engineering'&&(s.id==='visual'||discipline&&s.id!==discipline))return ''
- if(s.id!=='visual'&&industry!=='All'&&!skills[industry].includes(s.id))return ''
+ if(!['visual','matrix','sections'].includes(s.id)&&industry!=='All'&&!skills[industry].includes(s.id))return ''
  if(!match((disciplines[s.id]?.[0]||'')+' '+s.title+' '+subtitles[i]+' '+s.description)&&!relevant.some(f=>f[5].includes(s.id)))return ''
  return `<button class=item onclick="setup('${s.id}')"><span class=label>${icon(i)}<span><b>${s.title}</b><p>${subtitles[i]}</p></span></span><span>${s.id==='mental'?24:s.questions.length} questions</span><span>${s.minutes} min</span><span class=launch>Practise <i>→</i></span></button>`
  }).join('')
@@ -761,7 +842,7 @@ function renderList(){
  if(rows)html+=`<div class=head><span>Assessment</span><span>Length</span><span>Timed round</span><span></span></div>`+rows
  if((industry==='Law'||industry==='All')&&(!query||match('law counsel friday launch commercial pricing')))html+=`<div class="ctaRow flex"><div><small>LAW / CASE STUDY</small><h3>Friday launch</h3><p>Advise a music venue on three pricing decisions and prepare a portfolio.</p></div><a class=black href="counsel.html">Open simulation ↗</a></div>`
  }else{
- const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
+ const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><details style="width:100%;padding:12px;margin:6px 0"><summary>Mock plan · ${routes[name].reduce((sum,t)=>sum+t.min,0)} min</summary>${routes[name].map(t=>`<p class=quiet>${esc(t.name)} · ${t.min} min</p>`).join('')}<p class=quiet>Individual rehearsal · Open responses are self-reviewed.</p></details><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
  if(rows)html='<div class=cards>'+rows+'</div>'
  }
  $('list').innerHTML=html||'<div class=empty><h2>No matches</h2><p>Try a different firm or skill.</p><button class=border onclick="industry=\'All\';query=\'\';library()">Clear filters</button></div>'
@@ -802,7 +883,7 @@ function tick(){
 }
 function play(){
  const s=session,i=s.idx,[label,ctx,q,opts,k,why]=s.questions[i],p=s.answers[i],done=s.checked[i],last=i===s.questions.length-1
- app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${s.questions[i][6]?'<div id=board></div>':opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':s.questions[i][6]?'Correct placement · '+esc(opts[0])+'':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet><span id=left>${s.answers.filter(x=>x<0).length}</span> unanswered · You can go back before finishing.</p>`:''}</div>`
+ app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${s.questions[i][6]?'<div id=board></div>':opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':s.questions[i][6]?.kind==='matrix'?'Correct tile · '+'ABCD'[k]:s.questions[i][6]?'Correct placement · '+esc(opts[0])+'':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet><span id=left>${s.answers.filter(x=>x<0).length}</span> unanswered · You can go back before finishing.</p>`:''}</div>`
  if(s.questions[i][6])renderBoard(s,i,done)
  tick()
 }
@@ -824,7 +905,7 @@ function finish(expired){
 }
 function results(n){
  const s=historyList[n],missed=s.questions.filter((q,i)=>q[4]!==s.answers[i])
- app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p>${s.questions[i][6]?diagram(s.questions[i][6]):''}<p>Your answer · ${esc(s.questions[i][6]&&s.boards?.[i]?displayAnswer(s.questions[i][6],s.boards[i]):o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
+ app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p>${s.questions[i][6]?.kind?puzzle(s.questions[i][6],s.questions[i][6].kind==='matrix'?s.answers[i]:s.boards?.[i]||[0,0,0]):s.questions[i][6]?diagram(s.questions[i][6]):''}<p>Your answer · ${esc(s.questions[i][6]&&s.boards?.[i]?displayAnswer(s.questions[i][6],s.boards[i]):o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
  if(missed.length)$('retry').onclick=()=>setup('retry',missed)
  scrollTo(0,0)
 }

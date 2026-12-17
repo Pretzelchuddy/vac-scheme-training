@@ -35,13 +35,6 @@ for(const [busy,offset] of [[[1,4,7],9],[[0,2,6],10],[[3,4,8],8],[[0,1,5],11]]){
  const pair=free.find(i=>i>free[0]&&free.includes(i+1))
  board('Scheduling','Each slot lasts 30 minutes. Briefing must precede the test. Review starts immediately after the test. Use the earliest possible test, then the earliest possible briefing.','Schedule all three activities.',['Review','Briefing','Test'],slots,[pair+1,free[0],pair],'Brief at '+slots[free[0]]+'. The first consecutive free pair afterwards starts at '+slots[pair]+'.',{blocked:busy})
 }
-for(const [start,step] of [[0,1],[1,2],[2,-1],[3,1],[1,-1],[0,3]]){
- const frames=Array.from({length:5},(_,i)=>[(start+i*step+16)%4,(i+start)%2])
- const [pos,fill]=frames.pop(),tiles=[[pos,fill],[pos,1-fill],[(pos+1)%4,fill],[(pos+2)%4,1-fill]]
- const key=(start+step+4)%4
- tiles.splice(key,0,tiles.shift())
- board('Shape sequence','Follow the marker position and the fill of the centre diamond.','Complete the sequence.',['A','B','C','D'],['Missing tile'],tiles.map((_,i)=>i===key?0:-1),'The marker moves '+(step===2?'half a turn':step===1?'one corner clockwise':'one corner anticlockwise')+' each step. The diamond alternates between solid and outline. Choose '+ 'ABCD'[key]+'.',{tiles,frames})
-}
 function tile([p,f]){
  const x=[14,56,56,14][p],y=[14,14,56,56][p]
  return `<svg viewBox="0 0 70 70" role=img aria-label="${['Top left','Top right','Bottom right','Bottom left'][p]}, ${f?'solid':'outline'} diamond"><rect x="1" y="1" width="68" height="68" rx="7" fill="white" stroke="#bdc5c0"/><circle cx="${x}" cy="${y}" r="7" fill="#ec5924"/><path d="M35 18L52 35 35 52 18 35Z" fill="${f?'#214d73':'white'}" stroke="#214d73" stroke-width="3"/></svg>`
@@ -56,8 +49,9 @@ function diagram(v){
  return `<path d="M0 0L${pt(a)}A100 100 0 0 1 ${pt(b)}Z" fill="${colours[i]}" stroke="white" stroke-width="2"/><text x="${68*Math.sin(m)}" y="${-68*Math.cos(m)+4}" font-size="12" text-anchor="middle" fill="white">${x}%</text>`
  }).join('')+'</svg>'
 }
-function displayAnswer(v,a){return v.tiles?v.items[a.indexOf(0)]||'Skipped':describe(v,a)}
+function displayAnswer(v,a){if(v.kind==='sections')return shapeText(a);return v.tiles?v.items[a.indexOf(0)]||'Skipped':describe(v,a)}
 function renderBoard(s,i,locked){
+ if(s.questions[i][6].kind)return drawPuzzle(s,i,locked)
  const v=s.questions[i][6]
  s.boards??={}
  const a=s.boards[i]??=v.items.map(()=>-1)
@@ -73,11 +67,11 @@ function renderBoard(s,i,locked){
  const j=+btn.dataset.piece
  btn.onclick=()=>{picked=picked===j?-1:j;paint();el.querySelector('[data-piece="'+j+'"]').focus({preventScroll:true})}
  btn.onpointerdown=e=>{
- if(e.button!==0)return
+ if(!e.isPrimary||e.button!==0)return
  btn.setPointerCapture(e.pointerId)
  let ghost,over
  function cleanup(){ghost?.remove();over?.classList.remove('over');btn.onpointermove=null;btn.onpointerup=null}
- btn.onpointercancel=cleanup
+ btn.onpointercancel=cleanup;btn.onlostpointercapture=cleanup
  btn.onpointermove=m=>{
  if(!ghost&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<5)return
  if(!ghost){ghost=btn.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost)}
@@ -86,7 +80,15 @@ function renderBoard(s,i,locked){
  over=document.elementFromPoint(m.clientX,m.clientY)?.closest('[data-slot]')
  over?.classList.add('over')
  }
- btn.onpointerup=()=>{cleanup();if(ghost&&over&&el.isConnected)place(j,+over.dataset.slot)}
+ btn.onpointerup=u=>{
+ const drop=document.elementFromPoint(u.clientX,u.clientY)?.closest('[data-slot]')
+ cleanup()
+ if(!ghost)return
+ btn.onclick=null
+ if(drop&&el.contains(drop)&&el.isConnected)place(j,+drop.dataset.slot)
+ else if(el.isConnected)paint()
+ }
+ btn.onlostpointercapture=cleanup
  }
  })
  }
