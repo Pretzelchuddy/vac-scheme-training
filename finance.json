@@ -1,0 +1,351 @@
+{
+  "firms": [
+    [
+      "UBS",
+      "Banking",
+      "Graduate Talent Program",
+      "UBS lists verbal, numerical and inductive reasoning alongside Culture Match. The combination depends on your application.",
+      "https://www.ubs.com/global/en/careers/early-careers/graduate-talent-program.html",
+      [
+        "numerical",
+        "verbal",
+        "patterns",
+        "judgement"
+      ]
+    ],
+    [
+      "HSBC",
+      "Banking",
+      "Internships and graduate programmes",
+      "Workplace scenarios may include audio, graphs or data tables. Practise identifying the decision and extracting the relevant figures.",
+      "https://www.hsbc.com/careers/students-and-graduates/faqs",
+      [
+        "judgement",
+        "numerical"
+      ]
+    ],
+    [
+      "Lloyds Banking Group",
+      "Banking",
+      "UK data science and AI graduates",
+      "The specialist route includes machine learning knowledge questions and statistical reasoning with Python. Try the logic drills before practising in a code editor.",
+      "https://www.lloydsbankinggrouptalent.com/our-opportunities/graduates/graduates-application-process/",
+      [
+        "code",
+        "probability"
+      ]
+    ],
+    [
+      "Deloitte",
+      "Finance",
+      "UK early careers",
+      "The cognitive assessment includes numerical and verbal reasoning. Check the route for your specific programme.",
+      "https://www.deloitte.com/uk/en/careers/early-careers/early-careers-assessment.html",
+      [
+        "numerical",
+        "verbal"
+      ]
+    ],
+    [
+      "KPMG",
+      "Finance",
+      "UK graduate programmes",
+      "KPMG describes a behavioural assessment and a numerical and logical reasoning test. It directs candidates to SHL practice materials.",
+      "https://www.kpmgcareers.co.uk/graduate/applying-to-kpmg/application-process",
+      [
+        "numerical",
+        "patterns",
+        "judgement"
+      ]
+    ],
+    [
+      "EY-Parthenon",
+      "Finance",
+      "UK transaction strategy and execution",
+      "Exercises may include ranking options, written answers and recorded video. Some programmes also record the time taken on numerical reasoning.",
+      "https://www.ey.com/en_uk/careers/parthenon/join/transaction-strategy-execution",
+      [
+        "judgement",
+        "numerical"
+      ]
+    ]
+  ],
+  "sets": [
+    {
+      "id": "numerical",
+      "title": "Numerical reasoning",
+      "description": "Use a calculator to compare rates, margins and changes in workplace data. These original exercises follow a multiple-choice SHL-style format.",
+      "minutes": 12,
+      "questions": [
+        [
+          "Percentage change",
+          "New accounts opened\nApril   1,250\nMay     1,475\nJune    1,625",
+          "By what percentage did openings rise from April to May?",
+          [
+            "15.3%",
+            "18%",
+            "22.5%",
+            "30%"
+          ],
+          1,
+          "May added 225 openings over April. Divide 225 by the starting figure of 1,250 to get 18%."
+        ],
+        [
+          "Weighted average",
+          "North processed 300 calls at an average of 6 minutes each. South processed 200 at an average of 11 minutes.",
+          "What was the average duration across both teams?",
+          [
+            "7 min",
+            "8.5 min",
+            "9 min",
+            "8 min"
+          ],
+          3,
+          "The teams spent 1,800 and 2,200 minutes on calls. Divide 4,000 by 500 calls. A simple average would give the smaller team too much weight."
+        ],
+        [
+          "Margin",
+          "Quarterly revenue was £840,000. Direct costs were £504,000 and overheads were £126,000. There were no other costs.",
+          "What was profit as a percentage of revenue?",
+          [
+            "25%",
+            "33.3%",
+            "40%",
+            "75%"
+          ],
+          0,
+          "Subtract both costs from revenue to get £210,000. Divide by £840,000 for a margin of 25%. Dividing by costs would give the markup."
+        ],
+        [
+          "Exchange rates",
+          "A supplier invoices €11,760. The conversion rate is £1 = €1.20. Processing adds 2% of the converted sterling amount.",
+          "How much will the buyer pay in sterling?",
+          [
+            "£9,604",
+            "£9,800",
+            "£9,996",
+            "£14,394.24"
+          ],
+          2,
+          "Divide €11,760 by 1.20 to get £9,800. Add 2% of that amount, or £196."
+        ],
+        [
+          "Reverse percentages",
+          "A department used 85% of its annual budget. £27,000 remains unspent.",
+          "What was the original budget?",
+          [
+            "£153,000",
+            "£180,000",
+            "£207,000",
+            "£229,500"
+          ],
+          1,
+          "The remaining £27,000 represents 15% of the original budget. Divide by 0.15."
+        ],
+        [
+          "Rates",
+          "Applications / approved\nA   480 / 144\nB   300 / 96\nC   180 / 63\nD   250 / 80",
+          "Which office had the highest approval rate?",
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          2,
+          "Divide approvals by applications for each office. A achieved 30%, B 32%, C 35% and D 32%."
+        ],
+        [
+          "Break-even",
+          "A contractor charges £9 per case. An internal team would cost £3,600 monthly plus £6 per case.",
+          "At what monthly volume do the two options cost the same?",
+          [
+            "400",
+            "600",
+            "900",
+            "1,200"
+          ],
+          3,
+          "Each in-house case saves £3 in variable cost. Covering £3,600 takes 1,200 cases, when both options cost £10,800."
+        ],
+        [
+          "Percentage points",
+          "In Q1, 60 of 400 deliveries were late. In Q2, 72 of 600 were late.",
+          "How did the late delivery rate change?",
+          [
+            "Down 3 percentage points",
+            "Down 20 percentage points",
+            "Up 3 percentage points",
+            "Up 12 percentage points"
+          ],
+          0,
+          "The rates are 15% and 12%. Their difference is 3 percentage points. The relative decline is 20%."
+        ],
+        [
+          "Capacity",
+          "Five reviewers clear 240 files in six hours. All work at the same constant pace.",
+          "How many whole reviewers are needed to clear 350 files in five hours?",
+          [
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          2,
+          "Each reviewer clears 240 ÷ 30 = 8 files an hour, or 40 in five hours. 350 ÷ 40 = 8.75, so round up to nine."
+        ],
+        [
+          "Successive changes",
+          "A report lists £2.4m in sales for year one. Sales grew 15% in year two, then fell 10% in year three.",
+          "What were year three sales?",
+          [
+            "£2.460m",
+            "£2.484m",
+            "£2.520m",
+            "£2.760m"
+          ],
+          1,
+          "Multiply £2.4m by 1.15 and then by 0.90. The fall applies to the higher year two total of £2.76m."
+        ]
+      ]
+    },
+    {
+      "id": "verbal",
+      "title": "Verbal reasoning",
+      "description": "Judge each statement using only the passage. Choose Cannot say when the text leaves both possibilities open. Original SHL-style exercises.",
+      "minutes": 8,
+      "questions": [
+        [
+          "Scope",
+          "All contractors working on the merger signed confidentiality agreements. Some employees joined the project after the first meeting.",
+          "Statement: Every employee on the merger signed a confidentiality agreement.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          2,
+          "The agreement requirement covers contractors. No information establishes whether the employees signed."
+        ],
+        [
+          "Timing",
+          "The Leeds team will move in September. The Bristol office will remain at its current address until at least November.",
+          "Statement: The Bristol office will move before the Leeds team.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          1,
+          "Bristol stays through September and October. Leeds will already have moved by the earliest possible relocation date for Bristol."
+        ],
+        [
+          "Exceptions",
+          "A director must approve travel above £500 unless a client pays the full cost directly. A £620 trip will be paid entirely by the firm.",
+          "Statement: This trip requires director approval.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          0,
+          "The price exceeds £500 and the client payment exception does not apply."
+        ],
+        [
+          "Causation",
+          "The service desk introduced a new ticket form in March. Average resolution time fell in April, when two additional analysts also joined.",
+          "Statement: The new form caused the drop in resolution time.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          2,
+          "The sequence is known. The passage does not isolate the effect of the form from staffing or other factors."
+        ],
+        [
+          "Quantifiers",
+          "The pilot involved twelve branches. Exactly nine completed training by Monday. By Friday all twelve had completed it.",
+          "Statement: Three branches completed training after Monday and by Friday.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          0,
+          "Nine had completed training by Monday. The difference between twelve and nine gives the three subsequent completions."
+        ],
+        [
+          "Conditions",
+          "Only staff who complete the workshop may apply for a mentor. Places are allocated by lottery when applications exceed capacity. Priya attended the full workshop.",
+          "Statement: Priya has been allocated a mentor.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          2,
+          "Completing the workshop establishes eligibility. Neither an application nor an allocation is confirmed."
+        ],
+        [
+          "Comparison",
+          "Client enquiries rose in both regions. The eastern region received 80 more than last year and the western region received 110 more.",
+          "Statement: The eastern region recorded the larger absolute increase.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          1,
+          "The eastern increase was 80, which is smaller than 110. No starting totals are needed for this comparison."
+        ],
+        [
+          "Evidence",
+          "The survey was sent to every apprentice. Half replied and every respondent wanted more coaching.",
+          "Statement: Every apprentice wanted more coaching.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          2,
+          "The preferences of the apprentices who did not reply are unknown. Their silence cannot establish agreement or disagreement."
+        ],
+        [
+          "Policy",
+          "The supplier accepts returned equipment within 30 days. It refuses all returns after day 30, including unopened items.",
+          "Statement: An unopened item returned on day 32 will be accepted.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          1,
+          "The refusal applies even to unopened items. Day 32 falls outside the window."
+        ],
+        [
+          "Deduction",
+          "Every flagged transfer enters manual review. No transfer in manual review can be released until a reviewer clears it. Transfer K was flagged and still awaits clearance.",
+          "Statement: Transfer K cannot currently be released.",
+          [
+            "True",
+            "False",
+            "Cannot say"
+          ],
+          0,
+          "Flagging triggers review and the required clearance is outstanding. Both conditions apply to K."
+        ]
+      ]
+    }
+  ],
+  "sources": [
+    [
+      "SHL practice tests",
+      "https://www.shldirect.com/en/practice-tests/"
+    ],
+    [
+      "SHL candidate support",
+      "https://support.shl.com/viewArticle.html?c=10_91_12_&d=SHL-Candidate-Article-220&hl=en"
+    ]
+  ]
+}
