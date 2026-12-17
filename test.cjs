@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const read=file=>fs.readFileSync(file,'utf8')
 const src=read('index.html').split('<script>')[1].split('function icon')[0]
 const {sets,firms,mental,routes}=vm.runInNewContext(src+';({sets,firms,mental,routes})',{document:{getElementById:()=>null}})
-assert.equal(sets.length,13)
+assert.equal(sets.length,14)
 assert.equal(new Set(firms.map(x=>x[0])).size,20)
 for(const [name,sector,role,detail,url,ids] of firms){
  assert(routes[name].length>=3)
@@ -26,3 +26,14 @@ for(let j=0;j<100;j++) for(const [i,q] of mental().entries()){
  assert.equal(+opts[k],answer)
 }
 console.log(sets.map(s=>[s.id,s.questions.length]),sets.reduce((n,s)=>n+s.questions.length,0),Object.values(routes).flat().length)
+for(const [label,ctx,prompt,opts,k,why,v] of sets.find(x=>x.id==='visual').questions){
+ assert(v.key.every(x=>x<0||v.slots[x]&&!v.blocked?.includes(x)))
+ if(v.values) v.key.forEach((x,j)=>assert.equal(Number(v.items[j])*100,Number(ctx.split(' · ')[1].split(' ')[0])*v.values[x]))
+ if(label==='Scheduling'){
+ const free=v.slots.map((_,i)=>i).filter(i=>!v.blocked.includes(i))
+ assert.equal(v.key[1],free[0])
+ assert.equal(v.key[2],free.slice(1).find(x=>free.includes(x+1)))
+ assert.equal(v.key[0],v.key[2]+1)
+ }
+ if(v.tiles)assert.equal(new Set(v.tiles.map(String)).size,4)
+}

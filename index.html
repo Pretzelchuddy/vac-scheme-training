@@ -27,6 +27,8 @@ textarea{width:100%;margin:12px 0;resize:vertical}
 .preserve{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:700px){.tools #filters{display:flex;gap:5px}.tools #filters button{padding:7px 12px}.clockline{font-size:14px}.hero h1{font-size:33px}.play .panel{padding:15px}.disciplines button{padding:6px 9px}}
 @media print{header,footer.wrap,.play>.flex,.actions{display:none}.play details{break-inside:avoid}.play{max-width:none}}
+.workspace{margin:14px 0;background:#f4f3ed;border-radius:12px;padding:16px}.rack,.frames{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 20px}.piece{touch-action:none;user-select:none;cursor:grab;background:#fff;border:1px solid #aab6c2;box-shadow:0 2px 2px #11223316;border-radius:8px;padding:10px;min-width:42px;font-weight:600;color:#214d73}.piece[aria-pressed=true],.target.over{outline:3px solid #ed5925}.ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:90}.drops{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;text-align:center}.target{background:#fff;border:1px dashed #97a39a;border-radius:7px;min-height:62px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:4px;position:relative}.target button:first-child{flex:1;padding:8px 2px}.target button:first-child:after{content:"";position:absolute;inset:0}.target .piece{position:relative}.busy{background:#deded8;border:none}.dates{grid-template-columns:repeat(7,1fr);gap:3px}.dates .target{padding:0;min-width:0}.dates .piece{padding:4px 0;font-size:11px;min-width:0;width:100%}.pie{display:block;width:min(230px,90%);margin:auto}.frames svg,.piece svg{display:block;width:clamp(42px,12vw,78px)}.frames b{font-size:32px}.frames~.drops{grid-template-columns:1fr}.chart .target button:first-child{font-weight:600}.workspace .rack:has(svg){gap:4px}.piece:has(svg){padding:5px}.play .context{white-space:pre-wrap}
+@media(max-width:500px){.workspace{padding:8px}.target{font-size:14px}.frames{gap:5px}.dates .target button:first-child{border:none!important}.chart .drops{grid-template-columns:1fr 1fr}}
 </style>
 <header><div class="wrap flex">
 <a class=logo href="#practice"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#ff5928" rx="6"/><path d="M24 7H14L6 16l8 9h10l-8-9z" fill="white"/></svg>Counsel</a>
@@ -467,6 +469,115 @@ const routes={
  task('Assessment centre case',7,'Two prototype displays operate 2,000 hours per year. One draws 50 W and the other 35 W. The lower-power option costs £18 more. At £0.30 per kWh, make a recommendation to the group.','Calculate 30 kWh saved per year|Find £9 annual savings and a two-year simple payback|Discuss lifetime, performance and uncertainty')]
 }
 
+const boards=[]
+const visualSet={id:'visual',title:'Visual reasoning',minutes:30,description:'Drag answers into place or select an item and then its destination. Each fully correct board earns one point.',questions:boards}
+function board(label,ctx,q,items,slots,key,why,extra={}){
+ const v={items,slots,key,...extra}
+ boards.push([label,ctx,q,[describe(v,key),'Incorrect placement'],0,why,v])
+}
+function describe(v,a){return a.map((x,i)=>v.items[i]+' → '+(v.slots[x]??'—')).join(' · ')}
+const colours=['#2967af','#e16831','#258476','#7953a5']
+for(const [topic,labels,values,total] of [
+ ['Orders','Web Store Phone Partner',[40,25,20,15],800],
+ ['Budget','People Rent Travel Tools',[50,30,15,5],2000],
+ ['Enquiries','Billing Returns Delivery Other',[15,35,40,10],600],
+ ['Hours','Design Testing Build Review',[20,10,45,25],400],
+ ['Stock','Leeds Bristol York Bath',[30,15,20,35],1200]
+]){
+ const names=labels.split(' '),items=values.map(x=>x*total/100).sort((a,b)=>a-b).map(String)
+ board('Pie chart',topic+' · '+total+' in total','Match each amount to its slice.',items,names,items.map(x=>values.indexOf(x*100/total)),values.map((x,i)=>names[i]+' is '+x+'% × '+total+' = '+x*total/100).join('. '),{values})
+}
+for(const [names,order] of [['Uma Bo Sam Jo Kai','20314'],['Ria Tim Ash Eve Ali','34201'],['Ben Kim Zak Mel Roy','12430'],['Ivy Mo Jan Lee Leo','43102']]){
+ const people=names.split(' '),[a,b,c,d,e]=[...order].map(x=>people[x])
+ board('Deduction · arrival order',a+' arrives first. Two people arrive between '+a+' and '+d+'. '+b+' arrives immediately before '+c+'. '+e+' arrives after '+d+'.','Rank the arrivals from first to last.',['1','2','3','4','5'],people,[...order].map(Number),a+' is first, so '+d+' is fourth and '+e+' fifth. The middle pair must be '+b+' then '+c+'.')
+}
+for(const [names,teams,k] of [['Ava Sol Dan Ina Jay',['Studio','Lab'],0],['Sal Eli Mei Ada Bea',['North','South'],1],['Zoe Val Joe Lou Max',['Audit','Tax'],1],['Tom Amy Rob Ida Pam',['Day','Night'],0]]){
+ const [a,b,c,d,e]=names.split(' ')
+ board('Deduction · teams',c+' works in '+teams[k]+'. '+a+' works apart from '+c+'. '+e+' joins '+a+'. '+b+' works apart from '+e+'. '+d+' joins '+b+'.','Assign everyone to a team.',names.split(' '),teams,[1-k,k,k,k,1-k],a+' and '+e+' are together in '+teams[1-k]+'. That puts '+b+' and '+d+' with '+c+'.',{multi:true})
+}
+for(const [name,start,days,delay] of [['Lia',4,4,1],['Cam',10,5,2],['Dev',16,3,3],['Ana',18,6,1]]){
+ const workdays=Array.from({length:28},(_,i)=>i+1).filter(d=>d%7!==0&&d%7!==6)
+ const from=workdays.indexOf(start)+delay,span=workdays.slice(from,from+days)
+ board('Calendar','Weekends are shaded. The previous rota ends on day '+start+'. '+name+' starts '+delay+' working day(s) later and covers '+days+' working days including the start.','Mark the first and last dates.',['Start','End'],Array.from({length:28},(_,i)=>String(i+1)),[span[0]-1,span.at(-1)-1],'Skip Saturdays and Sundays. The working dates are '+span.join(', ')+'.',{calendar:true,blocked:[5,6,12,13,19,20,26,27]})
+}
+for(const [busy,offset] of [[[1,4,7],9],[[0,2,6],10],[[3,4,8],8],[[0,1,5],11]]){
+ const slots=Array.from({length:10},(_,i)=>(offset+Math.floor(i/2))+(i%2?':30':':00'))
+ const free=slots.map((_,i)=>i).filter(i=>!busy.includes(i))
+ const pair=free.find(i=>i>free[0]&&free.includes(i+1))
+ board('Scheduling','Each slot lasts 30 minutes. Briefing must precede the test. Review starts immediately after the test. Use the earliest possible test, then the earliest possible briefing.','Schedule all three activities.',['Review','Briefing','Test'],slots,[pair+1,free[0],pair],'Brief at '+slots[free[0]]+'. The first consecutive free pair afterwards starts at '+slots[pair]+'.',{blocked:busy})
+}
+for(const [start,step] of [[0,1],[1,2],[2,-1],[3,1],[1,-1],[0,3]]){
+ const frames=Array.from({length:5},(_,i)=>[(start+i*step+16)%4,(i+start)%2])
+ const [pos,fill]=frames.pop(),tiles=[[pos,fill],[pos,1-fill],[(pos+1)%4,fill],[(pos+2)%4,1-fill]]
+ const key=(start+step+4)%4
+ tiles.splice(key,0,tiles.shift())
+ board('Shape sequence','Follow the marker position and the fill of the centre diamond.','Complete the sequence.',['A','B','C','D'],['Missing tile'],tiles.map((_,i)=>i===key?0:-1),'The marker moves '+(step===2?'half a turn':step===1?'one corner clockwise':'one corner anticlockwise')+' each step. The diamond alternates between solid and outline. Choose '+ 'ABCD'[key]+'.',{tiles,frames})
+}
+function tile([p,f]){
+ const x=[14,56,56,14][p],y=[14,14,56,56][p]
+ return `<svg viewBox="0 0 70 70" role=img aria-label="${['Top left','Top right','Bottom right','Bottom left'][p]}, ${f?'solid':'outline'} diamond"><rect x="1" y="1" width="68" height="68" rx="7" fill="white" stroke="#bdc5c0"/><circle cx="${x}" cy="${y}" r="7" fill="#ec5924"/><path d="M35 18L52 35 35 52 18 35Z" fill="${f?'#214d73':'white'}" stroke="#214d73" stroke-width="3"/></svg>`
+}
+function diagram(v){
+ if(v.frames)return '<div class=frames>'+v.frames.map(tile).join('')+'<b>?</b></div>'
+ if(!v.values)return ''
+ let sum=0
+ return '<svg class=pie viewBox="-105 -105 210 210">'+v.values.map((x,i)=>{
+ const a=sum*Math.PI/50,b=(sum+=x)*Math.PI/50,m=(a+b)/2
+ const pt=t=>[100*Math.sin(t),-100*Math.cos(t)].join(' ')
+ return `<path d="M0 0L${pt(a)}A100 100 0 0 1 ${pt(b)}Z" fill="${colours[i]}" stroke="white" stroke-width="2"/><text x="${68*Math.sin(m)}" y="${-68*Math.cos(m)+4}" font-size="12" text-anchor="middle" fill="white">${x}%</text>`
+ }).join('')+'</svg>'
+}
+function displayAnswer(v,a){return v.tiles?v.items[a.indexOf(0)]||'Skipped':describe(v,a)}
+function renderBoard(s,i,locked){
+ const v=s.questions[i][6]
+ s.boards??={}
+ const a=s.boards[i]??=v.items.map(()=>-1)
+ let picked=-1
+ const el=$('board')
+ function paint(){
+ const token=j=>`<button class="piece" data-piece="${j}" aria-pressed="${j===picked}" ${locked?'disabled':''}>${v.tiles?tile(v.tiles[j]):''}${v.items[j]}</button>`
+ el.innerHTML=`<div class="flex quiet"><span>Drag an item or select it, then choose a destination.</span><button class=textlink id=resetBoard ${locked?'disabled':''}>Reset</button></div><div class="workspace ${v.values?'chart':''}">${diagram(v)}<div class="rack">${v.items.map((_,j)=>a[j]<0?token(j):'').join('')||'All items placed'}</div><div class="drops ${v.calendar?'dates':''}">${v.calendar?'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(x=>'<small>'+x+'</small>').join(''):''}${v.slots.map((x,k)=>`<div class="target ${v.blocked?.includes(k)?'busy':''}" ${v.blocked?.includes(k)?'':'data-slot="'+k+'"'}><button ${locked||v.blocked?.includes(k)?'disabled':''} style="border-left:5px solid ${v.values?colours[k]:'transparent'}">${x}${v.values?' · '+v.values[k]+'%':''}</button>${a.map((z,j)=>z===k?token(j):'').join('')}</div>`).join('')}</div></div>`
+ if(locked)return
+ $('resetBoard').onclick=()=>{a.fill(-1);picked=-1;commit()}
+ el.querySelectorAll('[data-slot]>button:first-child').forEach(btn=>btn.onclick=()=>{if(picked>=0)place(picked,+btn.parentNode.dataset.slot)})
+ el.querySelectorAll('[data-piece]').forEach(btn=>{
+ const j=+btn.dataset.piece
+ btn.onclick=()=>{picked=picked===j?-1:j;paint();el.querySelector('[data-piece="'+j+'"]').focus({preventScroll:true})}
+ btn.onpointerdown=e=>{
+ if(e.button!==0)return
+ btn.setPointerCapture(e.pointerId)
+ let ghost,over
+ function cleanup(){ghost?.remove();over?.classList.remove('over');btn.onpointermove=null;btn.onpointerup=null}
+ btn.onpointercancel=cleanup
+ btn.onpointermove=m=>{
+ if(!ghost&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<5)return
+ if(!ghost){ghost=btn.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost)}
+ ghost.style.left=m.clientX+'px';ghost.style.top=m.clientY+'px'
+ over?.classList.remove('over')
+ over=document.elementFromPoint(m.clientX,m.clientY)?.closest('[data-slot]')
+ over?.classList.add('over')
+ }
+ btn.onpointerup=()=>{cleanup();if(ghost&&over&&el.isConnected)place(j,+over.dataset.slot)}
+ }
+ })
+ }
+ function place(j,k){
+ const prev=a.indexOf(k)
+ if(!v.multi&&prev>=0)a[prev]=a[j]
+ a[j]=k;picked=-1;commit()
+ }
+ function commit(){
+ const complete=v.tiles?a.includes(0):!a.includes(-1)
+ s.answers[i]=complete?Number(a.some((x,j)=>x!==v.key[j])):-1
+ if($('check'))$('check').disabled=!complete
+ if($('next'))$('next').textContent=(i===s.questions.length-1?'Finish round':complete?'Next question':'Skip')+' →'
+ if($('left'))$('left').textContent=s.answers.filter(x=>x<0).length
+ paint()
+ }
+ paint()
+}
+for(const q of boards)q[3][0]=displayAnswer(q[6],q[6].key)
+
 const mockKey='counsel-mock-v1:'
 let mock=null,mockTimer=null,memory={},storageOK=true
 const slug=name=>'#mock-'+name.toLowerCase().replaceAll(' ','-')
@@ -572,6 +683,7 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering)
 const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code',...Object.keys(spec)]
 const sets=[...db.flatMap(d=>d.sets),...additional.sets].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+sets.push(visualSet)
 const byId=Object.fromEntries(sets.map(s=>[s.id,s]))
 const firms=db.flatMap(d=>d.firms).map(f=>f[0]==='Deloitte'?[f[0],f[1],...additional.firms[0].slice(2)]:f)
 firms.find(f=>f[0]==='HSBC')[4]='https://www.hsbc.com/careers/students-and-graduates/application-guide'
@@ -595,7 +707,9 @@ icons.push(
  '<path d="M10 3h10M12 3v8L4 25q0 2 3 2h16q3 0 3-2l-8-14V3M9 17h12M14 22h1"/>',
  '<path d="M2 16h26M4 16v10m22-10v10M8 16V5m14 11V5M2 14l6-9q7 15 14 0l6 9M6 26h18"/>',
  '<path d="M18 2 5 17h9l-2 11 13-16h-9z"/>')
-function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
+subtitles.push("Drag and drop · Pie charts, shapes, calendars and deduction")
+icons.push('<path d="M14 3v13h13A12 12 0 1 1 14 3ZM18 2v10h10A11 11 0 0 0 18 2Z"/>')
+function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd','#ffe3d1'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
 function art(){
 let blocks=''
 for(let i=0;i<8;i++){
@@ -617,6 +731,7 @@ function route(){
  document.title='Counsel — '+({practice:'Assessment practice',firms:'Firm directory',progress:'Progress',sources:'Sources'})[page]
  query=''
  if(target){showMock(target);return}
+ if(location.hash==='#visual'){industry='All';query='visual reasoning'}
  if(location.hash==='#engineering'){industry='Engineering';discipline=''}
  if(page==='progress')progress()
  else if(page==='sources')sources()
@@ -624,11 +739,11 @@ function route(){
  window.scrollTo(0,0)
 }
 function library(){
- app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p>Choose a skill or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
+ app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
  <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
- filtersDraw();renderList()
+ $('search').value=query;filtersDraw();renderList()
 }
-function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
+function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(query==='visual reasoning'){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
 function renderList(){
  $('branches').innerHTML=industry==='Engineering'?'<div class="chipline disciplines">'+['',...Object.keys(disciplines)].map(d=>`<button class="${discipline===d?'on':''}" aria-pressed="${discipline===d}" onclick="discipline='${d}';renderList()">${d?disciplines[d][0]:'All disciplines'}</button>`).join('')+'</div>':''
  const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||f[1]==='Tech')&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
@@ -636,8 +751,8 @@ function renderList(){
  let html=''
  if(page==='practice'){
  const rows=sets.map((s,i)=>{
- if(industry==='Engineering'&&discipline&&s.id!==discipline)return ''
- if(industry!=='All'&&!skills[industry].includes(s.id))return ''
+ if(industry==='Engineering'&&(s.id==='visual'||discipline&&s.id!==discipline))return ''
+ if(s.id!=='visual'&&industry!=='All'&&!skills[industry].includes(s.id))return ''
  if(!match((disciplines[s.id]?.[0]||'')+' '+s.title+' '+subtitles[i]+' '+s.description)&&!relevant.some(f=>f[5].includes(s.id)))return ''
  return `<button class=item onclick="setup('${s.id}')"><span class=label>${icon(i)}<span><b>${s.title}</b><p>${subtitles[i]}</p></span></span><span>${s.id==='mental'?24:s.questions.length} questions</span><span>${s.minutes} min</span><span class=launch>Practise <i>→</i></span></button>`
  }).join('')
@@ -656,6 +771,7 @@ function sources(){
 }
 function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function arrange(q){
+ if(q[6])return q
  if(q[3].length<4||q[0]==='Inference')return q
  const opts=shuffle(q[3])
  return [...q.slice(0,3),opts,opts.indexOf(q[3][q[4]]),q[5]]
@@ -686,7 +802,8 @@ function tick(){
 }
 function play(){
  const s=session,i=s.idx,[label,ctx,q,opts,k,why]=s.questions[i],p=s.answers[i],done=s.checked[i],last=i===s.questions.length-1
- app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet>${s.answers.filter(x=>x<0).length} unanswered · You can go back before finishing.</p>`:''}</div>`
+ app.innerHTML=`<div class=play><div class=flex><button class=link onclick="leave()">← Exit</button><b>${esc(s.title)}</b><span class=mono id=timer>Study</span></div><div class=bar><div style="width:${100*(i+1)/s.questions.length}%"></div></div><small>Question ${i+1} of ${s.questions.length} · ${esc(label)}</small>${ctx?`<div class=context style="${label==='Matrix'?'font-family:monospace':''}">${esc(ctx)}</div>`:''}<h2>${esc(q)}</h2>${s.questions[i][6]?'<div id=board></div>':opts.map((o,j)=>`<button class="answer ${done?(k===j?'yes':p===j?'no':''):p===j?'selected':''}" aria-pressed="${p===j}" ${done?'disabled':''} onclick="choose(${j})"><span>${'ABCDEF'[j]}</span>${esc(o)}</button>`).join('')}${done?`<div role=status class="${p===k?'yes':'no'}"><b>${p===k?'Correct':s.questions[i][6]?'Correct placement · '+esc(opts[0])+'':'Correct answer · '+'ABCDEF'[k]}</b><br>${esc(why)}</div>`:''}<div class=actions>${i?'<button class=border onclick="move(-1)">Previous</button>':''}${!s.timed&&!done?`<button class=black id=check ${p<0?'disabled':''} onclick="session.checked[session.idx]=true;play();document.querySelector('[role=status]').scrollIntoView({block:'nearest'})">Check answer</button>`:`<button class=black id=next onclick="move(1)">${last?'Finish round':p<0?'Skip':'Next question'} →</button>`}</div>${s.timed?`<p class=quiet><span id=left>${s.answers.filter(x=>x<0).length}</span> unanswered · You can go back before finishing.</p>`:''}</div>`
+ if(s.questions[i][6])renderBoard(s,i,done)
  tick()
 }
 function leave(){if(confirm('Exit without saving this round?'))route()}
@@ -707,7 +824,7 @@ function finish(expired){
 }
 function results(n){
  const s=historyList[n],missed=s.questions.filter((q,i)=>q[4]!==s.answers[i])
- app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p><p>Your answer · ${esc(o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
+ app.innerHTML=`<div class=play><small>${s.expired?'Time expired':'Round complete'} · ${s.timed?'Timed':'Study'} · ${time(s.elapsed)}</small><h2>${esc(s.title)}</h2><div class=stat>${s.score} / ${s.questions.length} correct</div><p>${s.answers.filter(x=>x<0).length} unanswered · ${Math.round(s.score/s.questions.length*100)}% accuracy</p><div class=actions><button class=border onclick="route()">Back</button><button class=border onclick="progress()">Progress</button>${missed.length?'<button class=black id=retry>Retry missed →</button>':'<button class=black onclick="setup(\'mixed\')">Quick practice →</button>'}</div><br><h3>Answer review</h3>${s.questions.map(([label,ctx,q,o,k,why],i)=>`<details ${k!==s.answers[i]?'open':''}><summary>${i+1}. ${esc(label)} · ${k===s.answers[i]?'Correct':s.answers[i]<0?'Unanswered':'Incorrect'}</summary>${ctx?`<div class=context>${esc(ctx)}</div>`:''}<p>${esc(q)}</p>${s.questions[i][6]?diagram(s.questions[i][6]):''}<p>Your answer · ${esc(s.questions[i][6]&&s.boards?.[i]?displayAnswer(s.questions[i][6],s.boards[i]):o[s.answers[i]]??'Skipped')}</p><b>Answer · ${esc(o[k])}</b><p>${esc(why)}</p></details>`).join('')}</div>`
  if(missed.length)$('retry').onclick=()=>setup('retry',missed)
  scrollTo(0,0)
 }
