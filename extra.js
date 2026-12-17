@@ -21,18 +21,22 @@ const additional = {
  ["Growing gaps","2   5   10   17   26","Continue the number pattern.",["37","35","38","36"],0,"The increases are 3, 5, 7 and 9. Adding 11 gives 37."],
  ["Overlay","●○● + ○●● → ●●○\n○●○ + ●●○ → ●○○","Apply the same position-by-position rule to ●●○ + ○●●.",["●●●","○●○","○○○","●○●"],3,"Different symbols give a filled circle and matching symbols cancel to an open one. Only the middle symbols match."]
  ]},
- {id:"mental",title:"Mental maths",description:"Work through short calculations without a calculator. A new mix of values is drawn each session.",minutes:2,questions:[]}
+ {id:"mental",title:"Mental maths",description:"Work through short calculations without a calculator. A new mix of values is drawn each session.",minutes:4,questions:[]}
  ]}
 function mental(){
  const pick=n=>1+Math.floor(Math.random()*n)
- return Array.from({length:12},(_,i)=>{
- const a=pick(16)+8,b=pick(9)+3,c=pick(8)*5,d=20*(pick(20)+1)
+ return Array.from({length:24},(_,i)=>{
+ const a=pick(16)+10,b=pick(9)+3,c=pick(8)*5,d=20*(pick(20)+1)
  const [prompt,key,why]=[
  [a+' × '+b,a*b,'Split '+a+' into 10 and '+(a-10)+'. Add '+10*b+' and '+(a-10)*b+'.'],
  [c+'% of '+d,c*d/100,'One twentieth is '+d/20+'. Multiply by '+c/5+' to get '+c+'%.'],
  [(a*b)+' ÷ '+b,a,'Check by multiplication. '+a+' × '+b+' = '+a*b+'.'],
- [d+' − '+a+' + '+b,d-a+b,'Subtract '+a+' to get '+(d-a)+', then add '+b+'.']
- ][i%4]
+ [d+' − '+a+' + '+b,d-a+b,'Subtract '+a+' to get '+(d-a)+', then add '+b+'.'],
+ [a+'²',a*a,'Multiply '+a+' by itself.'],
+ [d+' + '+a+' × '+b,d+a*b,'Multiply first to get '+a*b+', then add '+d+'.'],
+ [d+' ÷ 4 + '+a,d/4+a,'A quarter of '+d+' is '+d/4+'. Now add '+a+'.'],
+ [a+' × '+b+' − '+c,a*b-c,'Subtract '+c+' from '+a*b+'.']
+ ][i%8]
  const k=pick(4)-1
  return ['Arithmetic','',prompt,[0,1,2,3].map(j=>String(key+(j-k)*(1+i%3))),k,why]
  })

@@ -1,13 +1,17 @@
 const $=id=>document.getElementById(id)
 const app=$('app'),modal=$('modal')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code']
+expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering)
+const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code',...Object.keys(spec)]
 const sets=[...db.flatMap(d=>d.sets),...additional.sets].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
 const byId=Object.fromEntries(sets.map(s=>[s.id,s]))
 const firms=db.flatMap(d=>d.firms).map(f=>f[0]==='Deloitte'?[f[0],f[1],...additional.firms[0].slice(2)]:f)
-const industries=['All','Law','Banking','Finance','Quant','Tech']
-const skills={Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
+firms.find(f=>f[0]==='HSBC')[4]='https://www.hsbc.com/careers/students-and-graduates/application-guide'
+const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering']
+let discipline=''
+const skills={Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
 const subtitles=['Watson Glaser · Five reasoning skills','SHL style · Tables, rates and percentages','SHL style · True, false or cannot say','SHL style · Logic and sequences','Work scenarios · Priorities and communication','Quant interviews · Odds and expected value','Speed drill · Fresh numbers each round','Tech interviews · Algorithms and tracing']
+subtitles.push(...Object.keys(spec).map(k=>disciplines[k][1]))
 const icons=[
 '<circle cx="11" cy="14" r="8"/><circle cx="19" cy="14" r="8"/>',
 '<path d="M4 25V15h5v10zM13 25V5h5v20zM22 25V10h5v15z"/>',
@@ -17,7 +21,13 @@ const icons=[
 '<rect x="4" y="4" width="22" height="22" rx="5"/><path stroke-width="3" d="M10 10h.1M20 20h.1M15 15h.1M10 20h.1M20 10h.1"/>',
 '<path d="M4 9h9M8.5 4v10M18 9h9M5 19l7 7M5 26l7-7M18 20h9M18 25h9"/>',
 '<path d="M10 8l-7 7 7 7M20 8l7 7-7 7M17 4l-4 22"/>']
-function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
+icons.push(
+ '<circle cx="15" cy="15" r="9"/><circle cx="15" cy="15" r="4"/><path d="M15 2v4m0 18v4M2 15h4m18 0h4M6 6l3 3m12 12 3 3M6 24l3-3M21 9l3-3"/>',
+ '<path d="M15 2q3 1 3 10l10 7v2l-10-3-1 6 4 3H9l4-3-1-6-10 3v-2l10-7q0-9 3-10z"/>',
+ '<path d="M10 3h10M12 3v8L4 25q0 2 3 2h16q3 0 3-2l-8-14V3M9 17h12M14 22h1"/>',
+ '<path d="M2 16h26M4 16v10m22-10v10M8 16V5m14 11V5M2 14l6-9q7 15 14 0l6 9M6 26h18"/>',
+ '<path d="M18 2 5 17h9l-2 11 13-16h-9z"/>')
+function icon(i){return `<span class=icon style="background:${['#ffe1cf','#dfebff','#e4edda','#eee3ff','#fbeac1','#e2e9f0','#f8dfde','#d7eeed','#f9e5ca','#dbe9f7','#dcebd5','#eddff6','#fff0bd'][i]}"><svg width=29 height=29 viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${icons[i]}</svg></span>`}
 function art(){
 let blocks=''
 for(let i=0;i<8;i++){
@@ -30,53 +40,70 @@ let industry='All',query='',page='practice',session=null,timer=null,historyList=
 try{historyList=JSON.parse(localStorage.getItem('counsel-attempts-v1')||'[]');if(!Array.isArray(historyList))historyList=[]}catch{persistent=false}
 function save(){try{localStorage.setItem('counsel-attempts-v1',JSON.stringify(historyList))}catch{persistent=false}}
 function route(){
+ stopMock()
  if(session){clearInterval(timer);session=null}
  modal.close()
- page=['firms','progress','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice'
+ const target=firms.find(f=>slug(f[0])===location.hash)
+ page=target?'firms':['firms','progress','sources'].includes(location.hash.slice(1))?location.hash.slice(1):'practice'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page))
  document.title='Counsel — '+({practice:'Assessment practice',firms:'Firm directory',progress:'Progress',sources:'Sources'})[page]
  query=''
+ if(target){showMock(target);return}
+ if(location.hash==='#engineering'){industry='Engineering';discipline=''}
  if(page==='progress')progress()
  else if(page==='sources')sources()
  else library()
  window.scrollTo(0,0)
 }
 function library(){
- app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p>Choose a test or search for a firm. Work at your own pace or try a timed round.</p></div>`:`<div class=page><h1>Firm directory</h1><p>Explore ${firms.length} employers by role. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
- <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=list></div>`
+ app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p>Choose a skill or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Suggested drills are our recommendations. Your invitation determines the actual format.</p></div>`)+`
+ <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
  filtersDraw();renderList()
 }
-function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="industry='${s}';filtersDraw();renderList()">${s}</button>`).join('')}
+function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
 function renderList(){
- const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='All'||f[1]===industry
+ $('branches').innerHTML=industry==='Engineering'?'<div class="chipline disciplines">'+['',...Object.keys(disciplines)].map(d=>`<button class="${discipline===d?'on':''}" aria-pressed="${discipline===d}" onclick="discipline='${d}';renderList()">${d?disciplines[d][0]:'All disciplines'}</button>`).join('')+'</div>':''
+ const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||f[1]==='Tech')&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
  const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,3).join(' ')))
  let html=''
  if(page==='practice'){
  const rows=sets.map((s,i)=>{
+ if(industry==='Engineering'&&discipline&&s.id!==discipline)return ''
  if(industry!=='All'&&!skills[industry].includes(s.id))return ''
- if(!match(s.title+' '+subtitles[i]+' '+s.description)&&!relevant.some(f=>f[5].includes(s.id)))return ''
- return `<button class=item onclick="setup('${s.id}')"><span class=label>${icon(i)}<span><b>${s.title}</b><p>${subtitles[i]}</p></span></span><span>${s.id==='mental'?12:s.questions.length} questions</span><span>${s.minutes} min</span><span class=launch>Practise <i>→</i></span></button>`
+ if(!match((disciplines[s.id]?.[0]||'')+' '+s.title+' '+subtitles[i]+' '+s.description)&&!relevant.some(f=>f[5].includes(s.id)))return ''
+ return `<button class=item onclick="setup('${s.id}')"><span class=label>${icon(i)}<span><b>${s.title}</b><p>${subtitles[i]}</p></span></span><span>${s.id==='mental'?24:s.questions.length} questions</span><span>${s.minutes} min</span><span class=launch>Practise <i>→</i></span></button>`
  }).join('')
- if(rows)html=`<div class=head><span>Assessment</span><span>Length</span><span>Timed round</span><span></span></div>`+rows
+ if(query&&relevant.length&&relevant.length<5)html+=relevant.map(f=>`<div class="flex review"><b>${esc(f[0])}</b>${mockLink(f[0])}</div>`).join('')
+ if(industry==='Engineering'&&discipline&&!query)html+=relevant.map(f=>`<div class="flex review"><b>${esc(f[0])}</b>${mockLink(f[0])}</div>`).join('')
+ if(rows)html+=`<div class=head><span>Assessment</span><span>Length</span><span>Timed round</span><span></span></div>`+rows
  if((industry==='Law'||industry==='All')&&(!query||match('law counsel friday launch commercial pricing')))html+=`<div class="ctaRow flex"><div><small>LAW / CASE STUDY</small><h3>Friday launch</h3><p>Advise a music venue on three pricing decisions and prepare a portfolio.</p></div><a class=black href="counsel.html">Open simulation ↗</a></div>`
  }else{
- const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
+ const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
  if(rows)html='<div class=cards>'+rows+'</div>'
  }
  $('list').innerHTML=html||'<div class=empty><h2>No matches</h2><p>Try a different firm or skill.</p><button class=border onclick="industry=\'All\';query=\'\';library()">Clear filters</button></div>'
 }
 function sources(){
- app.innerHTML=`<div class="play sources"><h1>Sources</h1><p>We reviewed these provider and employer guides in December 2026. Hiring stages can differ by location, programme and intake. Check the invitation for your role.</p><h2>How practice works</h2><p>All questions are original. Watson Glaser and SHL are references to skill families. Our multiple-choice sets, suggested times and raw scores are independent of official tests. There is no percentile conversion or pass mark.</p><p>Each correct answer earns one point. Skipped questions and timeouts score zero. Judgement answers reflect a suggested approach. Coding questions test reasoning without running code.</p><h2>Test providers</h2>${db.flatMap(d=>d.sources||[]).map(([a,b])=>`<a href="${esc(b)}" target=_blank rel=noopener>${esc(a)} ↗</a>`).join('')}<h2>Employer guides</h2>${firms.map(([a,b,c,d,e])=>`<a href="${esc(e)}" target=_blank rel=noopener>${esc(a)} · ${esc(c)} ↗</a>`).join('')}</div>`
+ app.innerHTML=`<div class="play sources"><h1>Sources</h1><p>We reviewed these provider and employer guides in December 2026. Hiring stages can differ by location, programme and intake. Check the invitation for your role.</p><h2>How practice works</h2><p>All questions are original. Watson Glaser and SHL are references to skill families. Our multiple-choice sets, suggested times and raw scores are independent of official tests. There is no percentile conversion or pass mark.</p><p>Each correct answer earns one point. Skipped questions and timeouts score zero. Judgement answers reflect a suggested approach. Coding questions test reasoning without running code.</p><h2>Firm mocks</h2><p>Our mock stages combine public guidance with original prompts. Technical warm-ups are practice choices, not confirmed employer exams. Video, group and interview tasks use individual written rehearsal. Only multiple-choice responses count towards accuracy.</p><h2>Test providers and learning resources</h2>${db.flatMap(d=>d.sources||[]).map(([a,b])=>`<a href="${esc(b)}" target=_blank rel=noopener>${esc(a)} ↗</a>`).join('')}<h2>Employer guides</h2>${firms.map(([a,b,c,d,e])=>`<a href="${esc(e)}" target=_blank rel=noopener>${esc(a)} · ${esc(c)} ↗</a>`).join('')}</div>`
 }
 function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function arrange(q){
+ if(q[3].length<4||q[0]==='Inference')return q
+ const opts=shuffle(q[3])
+ return [...q.slice(0,3),opts,opts.indexOf(q[3][q[4]]),q[5]]
+}
 function setup(id,qs){
+ if(mock){location.hash='practice';window.addEventListener('hashchange',()=>setup(id,qs),{once:true});return}
  if(session){if(!confirm('Leave this round? Unfinished answers will be lost.'))return;route()}
  const s=byId[id]||{title:qs?'Review mistakes':'Quick practice',description:qs?'Revisit unanswered and incorrect questions from this attempt.':'Try one question each from five randomly selected assessments.',minutes:qs?Math.max(2,qs.length):5}
- const questions=qs|| (id==='mixed'?shuffle(sets).slice(0,5).map(x=>shuffle(x.id==='mental'?mental():x.questions)[0]):id==='mental'?mental():shuffle(s.questions))
- modal.innerHTML=`<div class=flex><small>${questions.length} QUESTIONS</small><button class=close aria-label="Close" onclick="modal.close()">×</button></div><h2>${esc(s.title)}</h2><p>${esc(s.description)}</p><label><input name=mode type=radio checked value=study> Study<small>Check each answer and see the reasoning.</small></label><label><input type=radio name=mode value=timed> Timed · ${s.minutes} min<small>Review answers at the end. The timer runs continuously.</small></label><button class=black id=start>Start practice →</button>`
+ const questions=qs?.slice()|| (id==='mixed'?shuffle(sets).slice(0,5).map(x=>shuffle(x.id==='mental'?mental():x.questions)[0]):id==='mental'?shuffle(mental()):shuffle(s.questions))
+ modal.innerHTML=`<div class=flex><small>${questions.length} QUESTIONS</small><button class=close aria-label="Close" onclick="modal.close()">×</button></div><h2>${esc(s.title)}</h2><p>${esc(s.description)}</p>${questions.length>10?'<label>Round length <select id=lengthChoice><option value="'+questions.length+'">Full bank · '+questions.length+'</option><option value="10">10 questions</option><option value="5">5 questions</option></select></label>':''}<label><input name=mode type=radio checked value=study> Study<small>Check each answer and see the reasoning.</small></label><label><input type=radio name=mode value=timed> Timed · <span id=limit>${s.minutes}</span> min<small>Review answers at the end. The timer runs continuously.</small></label><button class=black id=start>Start practice →</button>`
+ if($('lengthChoice'))$('lengthChoice').onchange=e=>$('limit').textContent=Math.ceil(s.minutes*Number(e.target.value)/questions.length)
  $('start').onclick=()=>{
- const timed=modal.querySelector(':checked').value==='timed'
- session={title:s.title,id,questions,answers:questions.map(()=>-1),checked:[],idx:0,timed,start:Date.now(),end:timed?Date.now()+s.minutes*60000:null}
+ const timed=modal.querySelector('input:checked').value==='timed'
+ const n=Number($('lengthChoice')?.value||questions.length),minutes=Math.ceil(s.minutes*n/questions.length)
+ questions.splice(n);questions.forEach((q,i)=>questions[i]=arrange(q))
+ session={title:s.title,id,questions,answers:questions.map(()=>-1),checked:[],idx:0,timed,start:Date.now(),end:timed?Date.now()+minutes*60000:null}
  modal.close();play()
  if(timed)timer=setInterval(tick,250)
  }
@@ -119,7 +146,7 @@ function results(n){
 function progress(){
  if(page!=='progress'){location.hash='progress';return}
  const total=historyList.reduce((x,s)=>x+s.questions.length,0),correct=historyList.reduce((x,s)=>x+s.score,0)
- app.innerHTML=`<div class=play><h1>Progress</h1><p>${persistent?'Your last 50 rounds are saved in this browser.':'Storage unavailable. Results last for this session only.'}</p>${total?`<div class="panel flex"><div><div class=stat>${historyList.length}</div>Rounds</div><div><div class=stat>${correct}/${total}</div>Correct</div><div><div class=stat>${Math.round(100*correct/total)}%</div>Accuracy</div></div><h2>Recent rounds</h2>${historyList.map((s,i)=>`<div class="review flex"><div><b>${esc(s.title)}</b><p class=quiet>${new Date(s.date).toLocaleDateString('en-GB')} · ${s.timed?'Timed':'Study'} · ${s.score}/${s.questions.length}</p></div><button class=border onclick="results(${i})">Review →</button></div>`).join('')}<br><button class=textlink onclick="if(confirm('Clear all saved rounds on this browser?')){historyList=[];save();progress()}">Clear history</button>`:'<div class=empty><h2>No rounds yet</h2><p>Your first result will appear here.</p><a href="#practice" class=black>Browse assessments →</a></div>'}</div>`
+ app.innerHTML=`<div class=play><h1>Progress</h1>${mockHistory()?'<h2>Firm mocks</h2>'+mockHistory():''}<h2>Practice rounds</h2><p>${persistent?'Your last 50 rounds are saved in this browser.':'Storage unavailable. Results last for this session only.'}</p>${total?`<div class="panel flex"><div><div class=stat>${historyList.length}</div>Rounds</div><div><div class=stat>${correct}/${total}</div>Correct</div><div><div class=stat>${Math.round(100*correct/total)}%</div>Accuracy</div></div><h2>Recent rounds</h2>${historyList.map((s,i)=>`<div class="review flex"><div><b>${esc(s.title)}</b><p class=quiet>${new Date(s.date).toLocaleDateString('en-GB')} · ${s.timed?'Timed':'Study'} · ${s.score}/${s.questions.length}</p></div><button class=border onclick="results(${i})">Review →</button></div>`).join('')}<br><button class=textlink onclick="if(confirm('Clear all saved rounds on this browser?')){historyList=[];save();progress()}">Clear practice rounds</button>`:'<div class=empty><h2>No rounds yet</h2><p>Your first result will appear here.</p><a href="#practice" class=black>Browse assessments →</a></div>'}</div>`
  scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
