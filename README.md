@@ -2,7 +2,7 @@
 
 [Open the practice library](https://pretzelchuddy.github.io/vac-scheme-training/) · [Friday launch case study](https://pretzelchuddy.github.io/vac-scheme-training/counsel.html)
 
-A free, browser-based practice site for graduate applicants. Browse 42 employers across law, technology, banking, finance, quant and engineering. Each role links to the employer's own recruiting guide. Practice suggestions are independent and may differ from a particular application.
+A free, browser-based practice site for graduate applicants. Browse 148 employers across law, technology, banking, finance, quant and engineering. Each role links to the employer's own recruiting guide. Practice suggestions are independent and may differ from a particular application.
 
 ## Local development
 
@@ -21,3 +21,5 @@ These independent exercises are not licensed tests, official interview questions
 Visual reasoning is available at #visual. visual.js defines the drag boards and supports keyboard selection, mouse and touch.
 
 The additional employer profiles and independent mock outlines live in directory.js. The #sections and #matrix practice sets are defined in shapes.js.
+
+The expanded directory in employers.js pairs employer guidance with independent, sector-based practice templates. Check the region and hiring cycle on each card before using a guide.

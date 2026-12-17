@@ -1,16 +1,18 @@
 const $=id=>document.getElementById(id)
 const app=$('app'),modal=$('modal')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering,expansion)
+expandBank([...db.flatMap(d=>d.sets),...additional.sets]);db.push(engineering,expansion,moreEmployers)
 const order=['critical','numerical','verbal','patterns','judgement','probability','mental','code',...Object.keys(spec)]
 const sets=[...db.flatMap(d=>d.sets),...additional.sets].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
 sets.push(visualSet,shapes,matrices)
 const byId=Object.fromEntries(sets.map(s=>[s.id,s]))
 const firms=db.flatMap(d=>d.firms).map(f=>f[0]==='Deloitte'?[f[0],f[1],...additional.firms[0].slice(2)]:f)
 firms.find(f=>f[0]==='HSBC')[4]='https://www.hsbc.com/careers/students-and-graduates/application-guide'
-const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering','Consulting']
+firms.sort((a,b)=>a[0].localeCompare(b[0],'en'))
+const normalise=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+const industries=['All','Law','Banking','Finance','Quant','Tech','Engineering','Consulting','Consumer']
 let discipline=''
-const skills={Consulting:['numerical','patterns','verbal','judgement'],Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
+const skills={Consumer:["numerical","judgement","verbal"],Consulting:['numerical','patterns','verbal','judgement'],Engineering:Object.keys(disciplines),Law:['critical','verbal','judgement'],Banking:['numerical','verbal','patterns','judgement','code','probability'],Finance:['numerical','patterns','judgement','verbal'],Quant:['probability','mental','code','numerical','patterns'],Tech:['code','patterns','judgement']}
 const subtitles=['Watson Glaser · Five reasoning skills','SHL style · Tables, rates and percentages','SHL style · True, false or cannot say','SHL style · Logic and sequences','Work scenarios · Priorities and communication','Quant interviews · Odds and expected value','Speed drill · Fresh numbers each round','Tech interviews · Algorithms and tracing']
 subtitles.push(...Object.keys(spec).map(k=>disciplines[k][1]))
 const icons=[
@@ -64,13 +66,13 @@ function route(){
 }
 function library(){
  app.innerHTML=(page==='practice'?`<div class=hero>${art()}<span class=eyebrow>Graduate recruitment</span><h1>Assessment practice</h1><p><a class=inline href="#visual">Visual reasoning</a> or <a class=inline href="#firms">try a firm mock →</a><br>Practise at your own pace or against the clock.</p></div>`:`<div class=page><h1>Firm mocks</h1><p>Rehearse a hiring process at one of ${firms.length} employers. Each guide links to the employer’s own hiring information.</p><p class=quiet>Search for a role or stage, such as video, SQL or case study. Practice plans are independent. Check your invitation for the exact format.</p></div>`)+`
- <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search tests or firms" aria-label="Search tests or firms" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
+ <div class="tools flex"><div class=chipline id=filters></div><label class=search><svg width=18 height=18 viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id=search type=search placeholder="Search firms, roles or tests" aria-label="Search firms, roles or tests" oninput="query=this.value.trim().toLowerCase();renderList()"></label></div><div id=branches></div><div id=list></div>`
  $('search').value=query;filtersDraw();renderList()
 }
 function filtersDraw(){$('filters').innerHTML=industries.map(s=>`<button class="${industry===s?'on':''}" aria-pressed="${industry===s}" onclick="if(['visual reasoning','shape sequences','3×3 shape matrices'].includes(query)){query='';$('search').value=''}industry='${s}';discipline='';filtersDraw();renderList()">${s}</button>`).join('')}
 function renderList(){
  $('branches').innerHTML=industry==='Engineering'?'<div class="chipline disciplines">'+['',...Object.keys(disciplines)].map(d=>`<button class="${discipline===d?'on':''}" aria-pressed="${discipline===d}" onclick="discipline='${d}';renderList()">${d?disciplines[d][0]:'All disciplines'}</button>`).join('')+'</div>':''
- const match=x=>x.toLowerCase().includes(query),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||(f[1]==='Tech'&&f[5].includes('code')))&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
+ const match=x=>normalise(x).includes(normalise(query)),allowed=f=>industry==='Engineering'?(f[1]==='Engineering'||(f[1]==='Tech'&&f[5].includes('code')))&&(!discipline||f[5].includes(discipline)):industry==='All'||f[1]===industry
  const relevant=firms.filter(f=>allowed(f)&&match(f.slice(0,page==='firms'?4:3).join(' ')))
  let html=''
  if(page==='practice'){
@@ -85,8 +87,9 @@ function renderList(){
  if(rows)html+=`<div class=head><span>Assessment</span><span>Length</span><span>Timed round</span><span></span></div>`+rows
  if((industry==='Law'||industry==='All')&&(!query||match('law counsel friday launch commercial pricing')))html+=`<div class="ctaRow flex"><div><small>LAW / CASE STUDY</small><h3>Friday launch</h3><p>Advise a music venue on three pricing decisions and prepare a portfolio.</p></div><a class=black href="counsel.html">Open simulation ↗</a></div>`
  }else{
- const rows=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)])))).map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><details style="width:100%;padding:12px;margin:6px 0"><summary>Mock plan · ${routes[name].reduce((sum,t)=>sum+t.min,0)} min</summary>${routes[name].map(t=>`<p class=quiet>${esc(t.name)} · ${t.min} min</p>`).join('')}<p class=quiet>Individual rehearsal · Open responses are self-reviewed.</p></details><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
- if(rows)html='<div class=cards>'+rows+'</div>'
+ const matches=firms.filter(f=>allowed(f)&&(relevant.includes(f)||f[5].some(id=>match(byId[id].title+' '+subtitles[order.indexOf(id)]))))
+ const rows=matches.map(([name,sector,role,desc,url,ids])=>`<article class=card><small>${sector} / ${esc(role)}</small><h2>${esc(name)}</h2><p>${esc(desc)}</p><div class="flex firmActions">${mockLink(name)}<a href="${esc(url)}" target=_blank rel=noopener>Hiring guide ↗</a></div><details style="width:100%;padding:12px;margin:6px 0"><summary>Mock plan · ${routes[name].reduce((sum,t)=>sum+t.min,0)} min</summary>${routes[name].map(t=>`<p class=quiet>${esc(t.name)} · ${t.min} min</p>`).join('')}<p class=quiet>Individual rehearsal · Open responses are self-reviewed.</p></details><small>Suggested practice</small><div class=chipline>${ids.map(id=>`<button onclick="setup('${id}')">${byId[id].title} →</button>`).join('')}</div></article>`).join('')
+ if(rows)html=`<div class="flex jump"><span role=status>${matches.length} of ${firms.length} employers</span><select aria-label="Jump to employer" onchange="if(this.value)location.hash=this.value"><option value="">Jump to a mock…</option>${matches.map(f=>'<option value="'+esc(slug(f[0]))+'">'+esc(f[0])+'</option>').join('')}</select></div><div class=cards>${rows}</div><button class=border onclick="scrollTo(0,0)">Back to filters ↑</button>`
  }
  $('list').innerHTML=html||'<div class=empty><h2>No matches</h2><p>Try a different firm or skill.</p><button class=border onclick="industry=\'All\';query=\'\';library()">Clear filters</button></div>'
 }

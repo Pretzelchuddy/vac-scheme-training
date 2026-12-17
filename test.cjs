@@ -3,7 +3,7 @@ const read=file=>fs.readFileSync(file,'utf8')
 const src=read('index.html').split('<script>')[1].split('function icon')[0]
 const {sets,firms,mental,routes}=vm.runInNewContext(src+';({sets,firms,mental,routes})',{document:{getElementById:()=>null}})
 assert.equal(sets.length,16)
-assert.equal(new Set(firms.map(x=>x[0])).size,42)
+assert.equal(new Set(firms.map(x=>x[0])).size,148)
 for(const [name,sector,role,detail,url,ids] of firms){
  assert(routes[name].length>=3)
  for(const t of routes[name]){
